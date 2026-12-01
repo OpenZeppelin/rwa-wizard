@@ -1,5 +1,5 @@
 # Build stage
-FROM node:26-slim@sha256:a1d9d671994fc2d26e297ac56b4b1522a8bc7fa71c43b14cd1b1fe6c5116f7dc AS base
+FROM node:26-slim@sha256:c0753125a3789977aefe869cbebccf70e3cfd7ea84ca48547458f02e4f1d7146 AS base
 
 WORKDIR /app
 
@@ -28,8 +28,8 @@ RUN apt-get update && apt-get install -y python-is-python3 build-essential && rm
 # Clear any potential corrupted Node.js cache that might cause gyp issues
 RUN rm -rf /root/.cache/node-gyp /root/.npm /root/.node-gyp || true
 
-# Install pnpm
-RUN npm install -g pnpm
+# Install pnpm (same version as package.json "packageManager")
+RUN npm install -g pnpm@10.22.0
 
 # Copy workspace configuration files
 # Note: .pnpmfile.cjs is included because pnpm-lock.yaml has a checksum for it.
@@ -81,7 +81,7 @@ RUN --mount=type=secret,id=etherscan_api_key \
         pnpm build'
 
 # Runtime stage - using a slim image for a smaller footprint
-FROM node:26-slim@sha256:a1d9d671994fc2d26e297ac56b4b1522a8bc7fa71c43b14cd1b1fe6c5116f7dc AS runner
+FROM node:26-slim@sha256:c0753125a3789977aefe869cbebccf70e3cfd7ea84ca48547458f02e4f1d7146 AS runner
 
 # Set NODE_ENV to production for the final runtime image
 ENV NODE_ENV=production
@@ -89,7 +89,7 @@ ENV NODE_ENV=production
 WORKDIR /app
 
 # Install 'serve' to run the static application
-RUN npm install -g serve
+RUN npm install -g serve@14.2.8
 
 # Copy the built application from the base stage
 COPY --from=base /app/apps/rwa-wizard/dist ./dist
