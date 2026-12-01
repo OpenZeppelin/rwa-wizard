@@ -30,15 +30,15 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  pull-requests: write
-  issues: write
-  id-token: write
-  attestations: write
-  actions: write
+  contents: read
 
 jobs:
   provenance:
+    # Permissions required by the SLSA Node.js builder's reusable workflow.
+    permissions:
+      id-token: write
+      contents: read
+      actions: read
     uses: slsa-framework/slsa-github-generator/.github/workflows/builder_nodejs_slsa3.yml@f7dd8c54c2067bafc12ca7a55595d5ee9b75204a # v2.1.0
     with:
       run-scripts: "install-pnpm, install-deps, build, test"
@@ -48,6 +48,14 @@ jobs:
   release:
     needs: [provenance]
     runs-on: ubuntu-latest
+    # Git pushes, the release PR and the version commit use the GitHub App token,
+    # not GITHUB_TOKEN. GITHUB_TOKEN only needs OIDC (npm trusted publishing,
+    # attestations) and attestation writes.
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1

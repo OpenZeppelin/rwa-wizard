@@ -16,12 +16,13 @@ permissions:
 jobs:
   CLAAssistant:
     runs-on: ubuntu-latest
+    # Signatures live in OpenZeppelin/cla-sigs and are written with CLA_SIGS_ACCESS_PAT,
+    # so GITHUB_TOKEN only comments on / labels / locks the PR (pull-requests, issues)
+    # and re-runs the CLA workflow after signing (actions).
     permissions:
       actions: write
-      contents: write
+      contents: read
       pull-requests: write
-      statuses: write
-      checks: write
       issues: write
     steps:
       - name: Harden the runner (Audit all outbound calls)
