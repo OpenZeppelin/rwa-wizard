@@ -151,14 +151,47 @@ function redactCommandArgs(args) {
   );
 }
 
+const IDENTITY_ENV_KEYS = [
+  'SOURCE_ACCOUNT',
+  'STELLAR_ACCOUNT',
+  'ADMIN_SOURCE_ACCOUNT',
+  'MANAGER_SOURCE_ACCOUNT',
+  'SIGN_WITH_KEY',
+  'STELLAR_SIGN_WITH_KEY',
+];
+
+/**
+ * Child processes (deploy.sh, stellar CLI) can print the identities they were
+ * given, so mask every known secret identity value (from the merged env and from
+ * identity flags in argv) in their captured output before it goes into an error.
+ */
+function redactChildOutput(text, args, env) {
+  const candidates = [
+    ...IDENTITY_ENV_KEYS.map((key) => env[key]),
+    ...args.filter((_, index) => index > 0 && IDENTITY_FLAGS.has(args[index - 1])),
+  ];
+  const secrets = [
+    ...new Set(
+      candidates
+        .map((value) => value?.trim())
+        .filter((value) => value && describeIdentity(value) !== value)
+    ),
+  ];
+  return secrets.reduce(
+    (output, secret) => output.split(secret).join(describeIdentity(secret)),
+    text
+  );
+}
+
 function mustRunResult(command, args, options = {}) {
   const result = runResult(command, args, options);
   if (!result.ok) {
+    const env = { ...process.env, ...options.env };
     throw new Error(
       [
         `Command failed: ${command} ${redactCommandArgs(args).join(' ')}`,
-        result.stdout.trim(),
-        result.stderr.trim(),
+        redactChildOutput(result.stdout.trim(), args, env),
+        redactChildOutput(result.stderr.trim(), args, env),
       ]
         .filter(Boolean)
         .join('\n')
