@@ -86,6 +86,15 @@ if [ -z "$ADMIN" ] || [ -z "$MANAGER" ]; then
   exit 1
 fi
 
+display_identity() {
+  local value="$1"
+  if [[ "$value" =~ ^S[A-Z2-7]{55}$ || "$value" =~ [[:space:]] ]]; then
+    echo "<redacted secret>"
+  else
+    printf '%s\n' "$value"
+  fi
+}
+
 resolve_cli_identity_address() {
   local identity="$1"
   if [[ "$identity" =~ ^G[A-Z2-7]{55}$ ]]; then
@@ -107,14 +116,14 @@ verify_role_signer() {
   local source_account="$3"
   local resolved
   if ! resolved="$(resolve_cli_identity_address "$source_account")"; then
-    echo "${RED}  ✗ Could not resolve Stellar CLI identity for ${role_label}: ${source_account}${RST}"
+    echo "${RED}  ✗ Could not resolve Stellar CLI identity for ${role_label}: $(display_identity "$source_account")${RST}"
     echo "    Ensure the identity exists (stellar keys generate <name> --fund ...) or pass a G-address directly."
     exit 1
   fi
   if [ "$resolved" != "$expected_address" ]; then
     echo "${RED}  ✗ ${role_label} signer mismatch${RST}"
     echo "    Expected on-chain address: $expected_address"
-    echo "    CLI identity \"$source_account\" resolves to: $resolved"
+    echo "    CLI identity \"$(display_identity "$source_account")\" resolves to: $resolved"
     echo "    Set ADMIN_SOURCE_ACCOUNT / MANAGER_SOURCE_ACCOUNT to identities that control the configured addresses."
     exit 1
   fi

@@ -135,6 +135,32 @@ function isLikelyContractAddress(value) {
   return /^C[A-Z2-7]{55}$/.test(value);
 }
 
+/**
+ * Kind of an identity value, as a fixed label: the log line that uses it carries
+ * no part of the value. The generated deploy.sh prints the identity itself through
+ * its own `display_identity` masking.
+ */
+function identityKind(value) {
+  const normalized = value?.trim() ?? '';
+  if (/^S[A-Z2-7]{55}$/.test(normalized)) return 'secret key (not shown)';
+  if (/\s/.test(normalized)) return 'seed phrase (not shown)';
+  if (isLikelyAccountAddress(normalized)) return 'public key';
+  return normalized ? 'CLI identity alias' : 'not set';
+}
+
+/**
+ * Stellar CLI accepts a raw secret key (S...) or a seed phrase anywhere it takes
+ * an identity, so never echo those back. Identity aliases and public keys are
+ * returned unchanged.
+ */
+function describeIdentity(value) {
+  const normalized = value?.trim() ?? '';
+  if (/^S[A-Z2-7]{55}$/.test(normalized) || /\s/.test(normalized)) {
+    return '<redacted secret>';
+  }
+  return normalized;
+}
+
 function replacePlaceholderAddresses(value, address) {
   if (typeof value === 'string') {
     return value === PLACEHOLDER_ADDRESS ? address : value;
@@ -231,7 +257,7 @@ function validateManualE2EAddress(address, deployEnvironment) {
   const authAddress = resolveIdentityAddress(authIdentity);
   if (authAddress && authAddress !== normalizedAddress) {
     throw new Error(
-      `The manual E2E sample requires the configured operator/admin address to match the signing identity. --address resolved to ${normalizedAddress}, but ${authIdentity} resolves to ${authAddress}. Use the matching public key for --address or choose a source/signing identity that owns ${normalizedAddress}.`
+      `The manual E2E sample requires the configured operator/admin address to match the signing identity. --address resolved to ${normalizedAddress}, but ${describeIdentity(authIdentity)} resolves to ${authAddress}. Use the matching public key for --address or choose a source/signing identity that owns ${normalizedAddress}.`
     );
   }
 }
@@ -301,9 +327,11 @@ function main() {
   if (options.address) {
     console.log(`Using operator/admin address: ${options.address}`);
   }
-  console.log(`Using deploy source account: ${deployEnvironment.SOURCE_ACCOUNT}`);
+  console.log(`Using deploy source account: ${identityKind(deployEnvironment.SOURCE_ACCOUNT)}`);
   if (deployEnvironment.STELLAR_SIGN_WITH_KEY) {
-    console.log(`Using explicit Stellar CLI signer: ${deployEnvironment.STELLAR_SIGN_WITH_KEY}`);
+    console.log(
+      `Using explicit Stellar CLI signer: ${describeIdentity(deployEnvironment.STELLAR_SIGN_WITH_KEY)}`
+    );
   }
   console.log('Generating project...');
 

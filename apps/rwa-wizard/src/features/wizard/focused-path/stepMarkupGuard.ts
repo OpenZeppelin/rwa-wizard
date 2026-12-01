@@ -141,8 +141,7 @@ export interface SelectedAuthority {
 }
 
 export type ParseSupersededResult =
-  | { readonly record: SupersededMarkupRecord }
-  | { readonly refusals: readonly SanctionRefusal[] };
+  { readonly record: SupersededMarkupRecord } | { readonly refusals: readonly SanctionRefusal[] };
 
 export interface ValidateSanctionInput {
   readonly declarations: readonly MarkupSupersession[];

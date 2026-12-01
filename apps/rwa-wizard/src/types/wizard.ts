@@ -399,12 +399,7 @@ export interface TargetCapabilitySnapshot {
 // ---------------------------------------------------------------------------
 
 export type GenerationPhase =
-  | 'idle'
-  | 'validating'
-  | 'generating'
-  | 'packaging'
-  | 'success'
-  | 'error';
+  'idle' | 'validating' | 'generating' | 'packaging' | 'success' | 'error';
 
 export interface GenerationJobState {
   draftId: string;

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -141,11 +142,57 @@ function runResult(command, args, options = {}) {
   };
 }
 
+const IDENTITY_FLAGS = new Set(['--source-account', '--sign-with-key']);
+
+/** Echo a command's argv with identity values passed through `describeIdentity`. */
+function redactCommandArgs(args) {
+  return args.map((arg, index) =>
+    index > 0 && IDENTITY_FLAGS.has(args[index - 1]) ? describeIdentity(arg) : arg
+  );
+}
+
+const IDENTITY_ENV_KEYS = [
+  'SOURCE_ACCOUNT',
+  'STELLAR_ACCOUNT',
+  'ADMIN_SOURCE_ACCOUNT',
+  'MANAGER_SOURCE_ACCOUNT',
+  'SIGN_WITH_KEY',
+  'STELLAR_SIGN_WITH_KEY',
+];
+
+/**
+ * Child processes (deploy.sh, stellar CLI) can print the identities they were
+ * given, so mask every known secret identity value (from the merged env and from
+ * identity flags in argv) in their captured output before it goes into an error.
+ */
+function redactChildOutput(text, args, env) {
+  const candidates = [
+    ...IDENTITY_ENV_KEYS.map((key) => env[key]),
+    ...args.filter((_, index) => index > 0 && IDENTITY_FLAGS.has(args[index - 1])),
+  ];
+  const secrets = [
+    ...new Set(
+      candidates
+        .map((value) => value?.trim())
+        .filter((value) => value && describeIdentity(value) !== value)
+    ),
+  ];
+  return secrets.reduce(
+    (output, secret) => output.split(secret).join(describeIdentity(secret)),
+    text
+  );
+}
+
 function mustRunResult(command, args, options = {}) {
   const result = runResult(command, args, options);
   if (!result.ok) {
+    const env = { ...process.env, ...options.env };
     throw new Error(
-      [`Command failed: ${command} ${args.join(' ')}`, result.stdout.trim(), result.stderr.trim()]
+      [
+        `Command failed: ${command} ${redactCommandArgs(args).join(' ')}`,
+        redactChildOutput(result.stdout.trim(), args, env),
+        redactChildOutput(result.stderr.trim(), args, env),
+      ]
         .filter(Boolean)
         .join('\n')
     );
@@ -176,6 +223,19 @@ function ensureRustWasmTarget() {
 
 function isLikelyAccountAddress(value) {
   return /^G[A-Z2-7]{55}$/.test(value);
+}
+
+/**
+ * Stellar CLI accepts a raw secret key (S...) or a seed phrase anywhere it takes
+ * an identity, so never echo those back. Identity aliases and public keys are
+ * returned unchanged.
+ */
+function describeIdentity(value) {
+  const normalized = value?.trim() ?? '';
+  if (/^S[A-Z2-7]{55}$/.test(normalized) || /\s/.test(normalized)) {
+    return '<redacted secret>';
+  }
+  return normalized;
 }
 
 function isLikelyContractAddress(value) {
@@ -209,14 +269,14 @@ function verifyRoleSigner(roleLabel, expectedAddress, sourceIdentity) {
   const resolved = resolveIdentityAddress(sourceIdentity);
   if (!resolved) {
     throw new Error(
-      `Could not resolve Stellar CLI identity for ${roleLabel}: ${sourceIdentity}. ` +
+      `Could not resolve Stellar CLI identity for ${roleLabel}: ${describeIdentity(sourceIdentity)}. ` +
         'Ensure the identity exists or pass a G-address directly.'
     );
   }
   if (resolved !== expectedAddress) {
     throw new Error(
       `${roleLabel} signer mismatch: expected on-chain address ${expectedAddress}, ` +
-        `but CLI identity "${sourceIdentity}" resolves to ${resolved}. ` +
+        `but CLI identity "${describeIdentity(sourceIdentity)}" resolves to ${resolved}. ` +
         'Set ADMIN_SOURCE_ACCOUNT / MANAGER_SOURCE_ACCOUNT to identities that control the configured addresses.'
     );
   }
@@ -235,7 +295,7 @@ function resolveEnvironment(options) {
   const adminAddress = resolveIdentityAddress(options.signWithKey?.trim() || adminSourceAccount);
   if (!adminAddress) {
     throw new Error(
-      `Could not resolve a public account address for admin identity: ${adminSourceAccount}`
+      `Could not resolve a public account address for admin identity: ${describeIdentity(adminSourceAccount)}`
     );
   }
 
@@ -245,7 +305,7 @@ function resolveEnvironment(options) {
       : adminAddress;
   if (!managerAddress) {
     throw new Error(
-      `Could not resolve a public account address for manager identity: ${managerSourceAccount}`
+      `Could not resolve a public account address for manager identity: ${describeIdentity(managerSourceAccount)}`
     );
   }
 
@@ -289,7 +349,7 @@ function writeGeneratedFiles(outputDir, files) {
 }
 
 function createFundedIdentity(label, options) {
-  const name = `rwa-e2e-${label}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const name = `rwa-e2e-${label}-${Date.now()}-${randomBytes(3).toString('hex')}`;
   mustRun('stellar', [
     'keys',
     'generate',
@@ -771,12 +831,12 @@ function main() {
   const outputDir = options.outputDir ?? mkdtempSync(DEFAULT_OUTPUT_PREFIX);
   const env = { ...baseEnv };
 
-  console.log(`Using deploy payer: ${env.SOURCE_ACCOUNT}`);
+  console.log(`Using deploy payer: ${describeIdentity(env.SOURCE_ACCOUNT)}`);
   console.log(`Using admin address: ${adminAddress}`);
   console.log(`Using manager address: ${managerAddress}`);
   if (adminAddress !== managerAddress) {
-    console.log(`Using admin signer: ${env.ADMIN_SOURCE_ACCOUNT}`);
-    console.log(`Using manager signer: ${env.MANAGER_SOURCE_ACCOUNT}`);
+    console.log(`Using admin signer: ${describeIdentity(env.ADMIN_SOURCE_ACCOUNT)}`);
+    console.log(`Using manager signer: ${describeIdentity(env.MANAGER_SOURCE_ACCOUNT)}`);
   }
   console.log(`Writing generated project to: ${outputDir}`);
   console.log('Creating funded recipient identities...');

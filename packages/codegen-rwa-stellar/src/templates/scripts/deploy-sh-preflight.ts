@@ -88,9 +88,10 @@ export function buildDeploymentManifestWrite(
     `  "tokenSymbol": "${shellSafeTokenSymbol}",`,
     '  "admin": "$ADMIN",',
     '  "manager": "$MANAGER",',
-    '  "deploySigner": "$SOURCE_ACCOUNT",',
-    '  "adminSigner": "$ADMIN_SOURCE_ACCOUNT",',
-    '  "managerSigner": "$MANAGER_SOURCE_ACCOUNT",',
+    // Signers go through `display_identity` so a secret key never lands on disk.
+    '  "deploySigner": "$(display_identity "$SOURCE_ACCOUNT")",',
+    '  "adminSigner": "$(display_identity "$ADMIN_SOURCE_ACCOUNT")",',
+    '  "managerSigner": "$(display_identity "$MANAGER_SOURCE_ACCOUNT")",',
     '  "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",',
     '  "contracts": {',
     contractJsonLines.join(',\n'),
