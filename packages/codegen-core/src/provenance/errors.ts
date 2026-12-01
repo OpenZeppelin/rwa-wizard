@@ -2,11 +2,7 @@ import type { ConfigPath } from './types';
 
 /** The trap a mutation attempt went through. */
 export type ProvenanceViewMutation =
-  | 'set'
-  | 'delete'
-  | 'define'
-  | 'setPrototype'
-  | 'preventExtensions';
+  'set' | 'delete' | 'define' | 'setPrototype' | 'preventExtensions';
 
 /**
  * Thrown by every mutating trap on a recording view. Names the path of
@@ -60,10 +56,7 @@ function describeScopeError(reason: ProvenanceScopeErrorReason, filePath?: strin
  * - `secondary-not-attributed` — `addRange` was given secondary paths the range does not attribute.
  */
 export type ProvenanceAttributionErrorReason =
-  | 'reads-before-builder'
-  | 'builder-exists'
-  | 'emit-after-text'
-  | 'secondary-not-attributed';
+  'reads-before-builder' | 'builder-exists' | 'emit-after-text' | 'secondary-not-attributed';
 
 /**
  * Thrown when a builder cannot attribute honestly. Names the reason, the file
