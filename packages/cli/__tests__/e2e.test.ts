@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -23,17 +23,19 @@ beforeAll(() => {
   }
 }, 180_000);
 
-function runCli(args: string): string {
-  return execSync(`node ${CLI_BIN} ${args}`, {
+// Runs the built CLI without a shell so paths with spaces or shell metacharacters
+// (CLI_BIN, tmpdir) are passed through verbatim.
+function runCli(args: string[]): string {
+  return execFileSync(process.execPath, [CLI_BIN, ...args], {
     cwd: CLI_ROOT,
     encoding: 'utf-8',
     env: { ...process.env, NO_COLOR: '1' },
   });
 }
 
-function runCliExpectFail(args: string): { stderr: string; status: number } {
+function runCliExpectFail(args: string[]): { stderr: string; status: number } {
   try {
-    execSync(`node ${CLI_BIN} ${args}`, {
+    execFileSync(process.execPath, [CLI_BIN, ...args], {
       cwd: CLI_ROOT,
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -55,7 +57,7 @@ describe('CLI E2E', () => {
 
   describe('--help', () => {
     it('should display help text with all commands', () => {
-      const output = runCli('--help');
+      const output = runCli(['--help']);
       expect(output).toContain('rwa-wizard');
       expect(output).toContain('generate');
       expect(output).toContain('validate');
@@ -65,19 +67,19 @@ describe('CLI E2E', () => {
 
   describe('--version', () => {
     it('should display the package version', () => {
-      const output = runCli('--version');
+      const output = runCli(['--version']);
       expect(output.trim()).toBe(CLI_PACKAGE_VERSION);
     });
   });
 
   describe('validate', () => {
     it('should validate a valid config file successfully', () => {
-      const output = runCli(`validate -c ${EXAMPLE_CONFIG}`);
+      const output = runCli(['validate', '-c', EXAMPLE_CONFIG]);
       expect(output).toContain('valid');
     });
 
     it('should fail for a nonexistent config file', () => {
-      const { status } = runCliExpectFail('validate -c /nonexistent/file.json');
+      const { status } = runCliExpectFail(['validate', '-c', '/nonexistent/file.json']);
       expect(status).not.toBe(0);
     });
 
@@ -86,14 +88,14 @@ describe('CLI E2E', () => {
       const badConfig = join(tmpDir, 'bad.json');
       writeFileSync(badConfig, '{ not json }');
 
-      const { status } = runCliExpectFail(`validate -c ${badConfig}`);
+      const { status } = runCliExpectFail(['validate', '-c', badConfig]);
       expect(status).not.toBe(0);
     });
   });
 
   describe('generate (file tree)', () => {
     it('should generate a complete project from config', () => {
-      runCli(`generate -c ${EXAMPLE_CONFIG} -o ${tmpDir}`);
+      runCli(['generate', '-c', EXAMPLE_CONFIG, '-o', tmpDir]);
 
       expect(existsSync(join(tmpDir, 'Cargo.toml'))).toBe(true);
       expect(existsSync(join(tmpDir, 'contracts/rwa-token/src/contract.rs'))).toBe(true);
@@ -109,7 +111,7 @@ describe('CLI E2E', () => {
     });
 
     it('should embed config.json with the right token symbol', () => {
-      runCli(`generate -c ${EXAMPLE_CONFIG} -o ${tmpDir}`);
+      runCli(['generate', '-c', EXAMPLE_CONFIG, '-o', tmpDir]);
 
       const configJson = readFileSync(join(tmpDir, 'config.json'), 'utf-8');
       const config = JSON.parse(configJson);
@@ -118,7 +120,7 @@ describe('CLI E2E', () => {
     });
 
     it('should generate all 5 core contracts', () => {
-      runCli(`generate -c ${EXAMPLE_CONFIG} -o ${tmpDir}`);
+      runCli(['generate', '-c', EXAMPLE_CONFIG, '-o', tmpDir]);
 
       const contractDirs = [
         'rwa-token',
@@ -141,7 +143,7 @@ describe('CLI E2E', () => {
       mkdirSync(tmpDir, { recursive: true });
       const zipPath = join(tmpDir, 'output.zip');
 
-      runCli(`generate -c ${EXAMPLE_CONFIG} -o ${zipPath} --zip`);
+      runCli(['generate', '-c', EXAMPLE_CONFIG, '-o', zipPath, '--zip']);
 
       expect(existsSync(zipPath)).toBe(true);
       expect(statSync(zipPath).size).toBeGreaterThan(100);
@@ -150,19 +152,19 @@ describe('CLI E2E', () => {
 
   describe('modules', () => {
     it('should run without error', () => {
-      const output = runCli('modules');
+      const output = runCli(['modules']);
       expect(output).toBeDefined();
     });
 
     it('should accept a --chain flag', () => {
-      const output = runCli('modules --chain stellar');
+      const output = runCli(['modules', '--chain', 'stellar']);
       expect(output).toBeDefined();
     });
   });
 
   describe('generate help', () => {
     it('should display generate command options', () => {
-      const output = runCli('generate --help');
+      const output = runCli(['generate', '--help']);
       expect(output).toContain('--config');
       expect(output).toContain('--output');
       expect(output).toContain('--zip');
