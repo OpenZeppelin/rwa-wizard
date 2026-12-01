@@ -173,11 +173,13 @@ export function generateDeployShInScope(
   // range and there is nothing to mark (a mark on a pathless emission marks
   // nothing). Emitters are applied exactly where a range exists; if an
   // attribution ever reaches one of these, the AS-4 oracle says so.
-  builder.line(shellEcho('  Deploy Signer:  $SOURCE_ACCOUNT'));
+  // Signer identities print through `display_identity` (defined in the role-signer
+  // preflight above), which masks S... secret keys and seed phrases.
+  builder.line(shellEcho('  Deploy Signer:  $(display_identity "$SOURCE_ACCOUNT")'));
   builder.line(shellEcho('  Admin:          $ADMIN'));
   builder.line(shellEcho('  Manager:        $MANAGER'));
-  builder.line(shellEcho('  Admin Signer:   $ADMIN_SOURCE_ACCOUNT'));
-  builder.line(shellEcho('  Manager Signer: $MANAGER_SOURCE_ACCOUNT'));
+  builder.line(shellEcho('  Admin Signer:   $(display_identity "$ADMIN_SOURCE_ACCOUNT")'));
+  builder.line(shellEcho('  Manager Signer: $(display_identity "$MANAGER_SOURCE_ACCOUNT")'));
   builder.line('');
 
   // --- family 3: deployment and constructor sections -----------------------

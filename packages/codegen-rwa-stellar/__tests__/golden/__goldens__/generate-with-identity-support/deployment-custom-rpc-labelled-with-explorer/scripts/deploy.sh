@@ -37,6 +37,15 @@ if [ "$ADMIN" != "$MANAGER" ]; then
   echo "Post-deploy invokes sign with the matching role account; deploy transactions still use SOURCE_ACCOUNT."
   echo ""
 fi
+display_identity() {
+  local value="$1"
+  if [[ "$value" =~ ^S[A-Z2-7]{55}$ || "$value" =~ [[:space:]] ]]; then
+    echo "<redacted secret>"
+  else
+    printf '%s\n' "$value"
+  fi
+}
+
 resolve_cli_identity_address() {
   local identity="$1"
   if [[ "$identity" =~ ^G[A-Z2-7]{55}$ ]]; then
@@ -58,14 +67,14 @@ verify_role_signer() {
   local source_account="$3"
   local resolved
   if ! resolved="$(resolve_cli_identity_address "$source_account")"; then
-    echo "${RED}  ✗ Could not resolve Stellar CLI identity for ${role_label}: ${source_account}${RST}"
+    echo "${RED}  ✗ Could not resolve Stellar CLI identity for ${role_label}: $(display_identity "$source_account")${RST}"
     echo "    Ensure the identity exists (stellar keys generate <name> --fund ...) or pass a G-address directly."
     exit 1
   fi
   if [ "$resolved" != "$expected_address" ]; then
     echo "${RED}  ✗ ${role_label} signer mismatch${RST}"
     echo "    Expected on-chain address: $expected_address"
-    echo "    CLI identity \"$source_account\" resolves to: $resolved"
+    echo "    CLI identity \"$(display_identity "$source_account")\" resolves to: $resolved"
     echo "    Set ADMIN_SOURCE_ACCOUNT / MANAGER_SOURCE_ACCOUNT to identities that control the configured addresses."
     exit 1
   fi
@@ -119,11 +128,11 @@ echo "${BOLD}${CYAN}  Deploying Acme Real Estate Token (ACME) — RWA Token Syst
 echo "${BOLD}${CYAN}═══════════════════════════════════════════════════════════════${RST}"
 echo ""
 echo "  Network:        Example Devnet"
-echo "  Deploy Signer:  $SOURCE_ACCOUNT"
+echo "  Deploy Signer:  $(display_identity "$SOURCE_ACCOUNT")"
 echo "  Admin:          $ADMIN"
 echo "  Manager:        $MANAGER"
-echo "  Admin Signer:   $ADMIN_SOURCE_ACCOUNT"
-echo "  Manager Signer: $MANAGER_SOURCE_ACCOUNT"
+echo "  Admin Signer:   $(display_identity "$ADMIN_SOURCE_ACCOUNT")"
+echo "  Manager Signer: $(display_identity "$MANAGER_SOURCE_ACCOUNT")"
 
 echo ""
 echo "${BOLD}───────────────────────────────────────────────────────────────${RST}"
@@ -312,9 +321,9 @@ echo ""
 echo "  Network:        Example Devnet"
 echo "  Admin:          $ADMIN"
 echo "  Manager:        $MANAGER"
-echo "  Deploy Signer:  $SOURCE_ACCOUNT"
-echo "  Admin Signer:   $ADMIN_SOURCE_ACCOUNT"
-echo "  Manager Signer: $MANAGER_SOURCE_ACCOUNT"
+echo "  Deploy Signer:  $(display_identity "$SOURCE_ACCOUNT")"
+echo "  Admin Signer:   $(display_identity "$ADMIN_SOURCE_ACCOUNT")"
+echo "  Manager Signer: $(display_identity "$MANAGER_SOURCE_ACCOUNT")"
 echo ""
 echo "${DIM}───────────────────────────────────────────────────────────────${RST}"
 echo '  Contract                       Address'
@@ -346,9 +355,9 @@ write_deployment_manifest() {
   "tokenSymbol": "ACME",
   "admin": "$ADMIN",
   "manager": "$MANAGER",
-  "deploySigner": "$SOURCE_ACCOUNT",
-  "adminSigner": "$ADMIN_SOURCE_ACCOUNT",
-  "managerSigner": "$MANAGER_SOURCE_ACCOUNT",
+  "deploySigner": "$(display_identity "$SOURCE_ACCOUNT")",
+  "adminSigner": "$(display_identity "$ADMIN_SOURCE_ACCOUNT")",
+  "managerSigner": "$(display_identity "$MANAGER_SOURCE_ACCOUNT")",
   "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "contracts": {
     "CTI_ADDRESS": "$CTI_ADDRESS",

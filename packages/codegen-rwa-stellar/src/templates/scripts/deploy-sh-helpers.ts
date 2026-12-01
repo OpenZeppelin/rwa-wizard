@@ -304,9 +304,23 @@ export function moduleVarName(moduleId: string): string {
 /**
  * Bash helpers that resolve Stellar CLI identities to G-addresses and verify
  * configured signers match on-chain admin/manager addresses when they differ.
+ *
+ * Also defines `display_identity`, which every echo of an identity variable goes
+ * through. Stellar CLI accepts a raw secret key (S...) or a seed phrase wherever it
+ * takes an identity, so those are masked; aliases and G... public keys print as-is.
+ * Every script that prints a signer emits this block before its first echo.
  */
 export function buildRoleSignerPreflightChecks(): string[] {
   return [
+    'display_identity() {',
+    '  local value="$1"',
+    '  if [[ "$value" =~ ^S[A-Z2-7]{55}$ || "$value" =~ [[:space:]] ]]; then',
+    '    echo "<redacted secret>"',
+    '  else',
+    '    printf \'%s\\n\' "$value"',
+    '  fi',
+    '}',
+    '',
     'resolve_cli_identity_address() {',
     '  local identity="$1"',
     '  if [[ "$identity" =~ ^G[A-Z2-7]{55}$ ]]; then',
@@ -328,14 +342,14 @@ export function buildRoleSignerPreflightChecks(): string[] {
     '  local source_account="$3"',
     '  local resolved',
     '  if ! resolved="$(resolve_cli_identity_address "$source_account")"; then',
-    `    echo "${CLR.red}  ✗ Could not resolve Stellar CLI identity for \${role_label}: \${source_account}${CLR.rst}"`,
+    `    echo "${CLR.red}  ✗ Could not resolve Stellar CLI identity for \${role_label}: $(display_identity "$source_account")${CLR.rst}"`,
     '    echo "    Ensure the identity exists (stellar keys generate <name> --fund ...) or pass a G-address directly."',
     '    exit 1',
     '  fi',
     '  if [ "$resolved" != "$expected_address" ]; then',
     `    echo "${CLR.red}  ✗ \${role_label} signer mismatch${CLR.rst}"`,
     '    echo "    Expected on-chain address: $expected_address"',
-    '    echo "    CLI identity \\"$source_account\\" resolves to: $resolved"',
+    '    echo "    CLI identity \\"$(display_identity "$source_account")\\" resolves to: $resolved"',
     '    echo "    Set ADMIN_SOURCE_ACCOUNT / MANAGER_SOURCE_ACCOUNT to identities that control the configured addresses."',
     '    exit 1',
     '  fi',

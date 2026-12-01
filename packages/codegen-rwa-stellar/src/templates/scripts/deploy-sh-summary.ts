@@ -30,9 +30,10 @@ export function buildDeploymentSummary(
   lines.push(shellEcho('  Network:        ' + shellSafeDeploymentName));
   lines.push(shellEcho('  Admin:          $ADMIN'));
   lines.push(shellEcho('  Manager:        $MANAGER'));
-  lines.push(shellEcho('  Deploy Signer:  $SOURCE_ACCOUNT'));
-  lines.push(shellEcho('  Admin Signer:   $ADMIN_SOURCE_ACCOUNT'));
-  lines.push(shellEcho('  Manager Signer: $MANAGER_SOURCE_ACCOUNT'));
+  // `display_identity` comes from the role-signer preflight; it masks secret keys.
+  lines.push(shellEcho('  Deploy Signer:  $(display_identity "$SOURCE_ACCOUNT")'));
+  lines.push(shellEcho('  Admin Signer:   $(display_identity "$ADMIN_SOURCE_ACCOUNT")'));
+  lines.push(shellEcho('  Manager Signer: $(display_identity "$MANAGER_SOURCE_ACCOUNT")'));
   lines.push('echo ""');
 
   lines.push(shellEcho(`${CLR.dim}${THIN_SEPARATOR}${CLR.rst}`));
