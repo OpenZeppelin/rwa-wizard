@@ -22,6 +22,13 @@ if [ "${1:-}" = "publish" ]; then
       *) args+=("$1"); shift ;;
     esac
   done
+  # Record which package is being staged (Changesets runs publish from each package
+  # directory). Changesets CLI v3 captures this process's stderr in CI and drops it
+  # on success, so the line also goes to $WRAP_STAGED_LOG, which publish.yml prints.
+  pkg="$(node -p 'const p = require("./package.json"); `${p.name}@${p.version}`' 2>/dev/null || echo "$PWD")"
+  line="wrap-staged: npm stage publish ${pkg} ${args[*]}"
+  echo "$line" >&2
+  if [ -n "${WRAP_STAGED_LOG:-}" ]; then echo "$line" >> "$WRAP_STAGED_LOG"; fi
   exec npm stage publish "${args[@]}"
 fi
 

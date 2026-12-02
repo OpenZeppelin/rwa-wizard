@@ -131,8 +131,13 @@ jobs:
           # Make Husky files non-executable (GitHub API doesn't support executable files)
           chmod -x .husky/commit-msg .husky/pre-commit .husky/pre-push 2>/dev/null || true
 
-          # Find and make any other executable files non-executable (except in .husky/)
-          find . -type f -executable ! -path "./.husky/*" ! -path "./node_modules/*" ! -path "./.git/*" -exec chmod -x {} \; 2>/dev/null || true
+          # Find and make any other executable files non-executable (except in .husky/).
+          # Keep scripts/changesets/ executable: `pnpm release:stage` puts the
+          # wrap-staged pnpm shim first on PATH, and a non-executable shim is skipped
+          # by PATH lookup, so Changesets would run the real `pnpm publish` instead of
+          # `npm stage publish`. The shim is committed as 100755 and never changes in a
+          # release, so it never appears in a release commit.
+          find . -type f -executable ! -path "./.husky/*" ! -path "./node_modules/*" ! -path "./.git/*" ! -path "./scripts/changesets/*" -exec chmod -x {} \; 2>/dev/null || true
 
       - name: Configure npm trusted publishing
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -170,6 +175,17 @@ jobs:
           TARBALL: ${{ needs.provenance.outputs.package-name }}
           NPM_CONFIG_ACCESS: public
           SKIP_PUBLISH_BUILD: true
+          # The wrap-staged shim appends one line per staged package here.
+          WRAP_STAGED_LOG: ${{ runner.temp }}/wrap-staged.log
+
+      - name: Show packages staged through wrap-staged
+        if: always()
+        run: |
+          if [ -s "${{ runner.temp }}/wrap-staged.log" ]; then
+            cat "${{ runner.temp }}/wrap-staged.log"
+          else
+            echo "wrap-staged: no packages staged in this run"
+          fi
 
       - name: Extract version from package.json
         id: extract_version
