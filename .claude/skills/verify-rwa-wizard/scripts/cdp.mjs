@@ -24,7 +24,7 @@
 //   record-console FILE                    (launch only) log console/exceptions/browser log as JSON lines
 //   downloads                              list files Chrome wrote to <run>/evidence/downloads
 //   wait-download FILE [--timeout MS]      wait until FILE is fully written to the download dir
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import {
   appendFileSync,
   mkdirSync,
@@ -526,8 +526,16 @@ try {
       // metrics override is cleared when its CDP session closes. So a detached holder process
       // keeps one session open with the override until `viewport --reset` or cleanup.
       const pidFile = join(dirname(STATE_FILE), 'viewport.pid');
+      // Kill the previous holder only if the pid still runs viewport-hold: an empty or stale
+      // file must never signal pid 0 (the whole process group) or a recycled pid.
       try {
-        process.kill(Number(readFileSync(pidFile, 'utf8')), 'SIGTERM');
+        const pid = Number(readFileSync(pidFile, 'utf8').trim());
+        if (Number.isInteger(pid) && pid > 1) {
+          const cmd = execFileSync('ps', ['-o', 'command=', '-p', String(pid)], {
+            encoding: 'utf8',
+          });
+          if (cmd.includes('viewport-hold')) process.kill(pid, 'SIGTERM');
+        }
       } catch {}
       try {
         unlinkSync(pidFile);
