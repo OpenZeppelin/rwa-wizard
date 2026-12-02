@@ -28,8 +28,11 @@ RUN apt-get update && apt-get install -y python-is-python3 build-essential && rm
 # Clear any potential corrupted Node.js cache that might cause gyp issues
 RUN rm -rf /root/.cache/node-gyp /root/.npm /root/.node-gyp || true
 
-# Install pnpm (same version as package.json "packageManager")
-RUN npm install -g pnpm@10.22.0
+# Install pnpm (same version as package.json "packageManager") with npm ci, so the
+# package is checked against the integrity hash in docker/tools/pnpm/package-lock.json
+COPY ./docker/tools/pnpm/package.json ./docker/tools/pnpm/package-lock.json /opt/pnpm/
+RUN npm ci --prefix /opt/pnpm --ignore-scripts --no-audit --no-fund
+ENV PATH=/opt/pnpm/node_modules/.bin:$PATH
 
 # Copy workspace configuration files
 # Note: .pnpmfile.cjs is included because pnpm-lock.yaml has a checksum for it.
@@ -88,8 +91,11 @@ ENV NODE_ENV=production
 
 WORKDIR /app
 
-# Install 'serve' to run the static application
-RUN npm install -g serve@14.2.8
+# Install 'serve' to run the static application with npm ci, so every package is
+# checked against the integrity hashes in docker/tools/serve/package-lock.json
+COPY ./docker/tools/serve/package.json ./docker/tools/serve/package-lock.json /opt/serve/
+RUN npm ci --prefix /opt/serve --omit=dev --ignore-scripts --no-audit --no-fund
+ENV PATH=/opt/serve/node_modules/.bin:$PATH
 
 # Copy the built application from the base stage
 COPY --from=base /app/apps/rwa-wizard/dist ./dist

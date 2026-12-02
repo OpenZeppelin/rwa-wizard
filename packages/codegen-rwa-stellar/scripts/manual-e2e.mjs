@@ -57,6 +57,15 @@ Notes:
 `);
 }
 
+/**
+ * An unrecognised argv token may be a secret (an unquoted seed phrase splits into
+ * single words; a value after a mistyped flag lands here too), so only flag-like
+ * tokens are echoed, without any `=value` part.
+ */
+function describeUnknownArg(arg) {
+  return arg.startsWith('-') ? arg.split('=')[0] : '<value not shown>';
+}
+
 function parseArgs(argv) {
   const options = {
     configPath: DEFAULT_CONFIG_PATH,
@@ -97,7 +106,7 @@ function parseArgs(argv) {
         printUsage();
         process.exit(0);
       default:
-        throw new Error(`Unknown argument: ${arg}`);
+        throw new Error(`Unknown argument: ${describeUnknownArg(arg)}`);
     }
   }
 
@@ -159,6 +168,35 @@ function describeIdentity(value) {
     return '<redacted secret>';
   }
   return normalized;
+}
+
+const IDENTITY_ENV_KEYS = [
+  'SOURCE_ACCOUNT',
+  'STELLAR_ACCOUNT',
+  'SIGN_WITH_KEY',
+  'STELLAR_SIGN_WITH_KEY',
+  'STELLAR_E2E_ADDRESS',
+];
+
+/**
+ * Error messages can quote identity values from the environment or argv (an
+ * unknown argument, an --address that is not a G... key). Mask every known secret
+ * identity value, longest first so one containing another is masked whole, then
+ * any remaining S... secret key, before the message is printed.
+ */
+function redactSecrets(text) {
+  const secrets = [
+    ...new Set(
+      [...IDENTITY_ENV_KEYS.map((key) => process.env[key]), ...process.argv.slice(2)]
+        .map((value) => value?.trim())
+        .filter((value) => value && describeIdentity(value) !== value)
+    ),
+  ].sort((a, b) => b.length - a.length);
+  const masked = secrets.reduce(
+    (output, secret) => output.split(secret).join('<redacted secret>'),
+    text
+  );
+  return masked.replace(/\bS[A-Z2-7]{55}\b/g, '<redacted secret>');
 }
 
 function replacePlaceholderAddresses(value, address) {
@@ -354,6 +392,6 @@ function main() {
 try {
   main();
 } catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
+  console.error(redactSecrets(error instanceof Error ? error.message : String(error)));
   process.exit(1);
 }

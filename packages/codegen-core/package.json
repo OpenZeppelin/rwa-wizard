@@ -64,7 +64,7 @@
     "node": ">=20.0.0"
   },
   "devDependencies": {
-    "@typescript-eslint/parser": "^8.53.0",
+    "@typescript-eslint/parser": "^8.74.0",
     "eslint": "^9.39.2"
   }
 }
