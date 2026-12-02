@@ -56,3 +56,6 @@ overrides:
   'zod@^4.1.5': '^4.6.6'
   # toml 3 (via @stellar/stellar-sdk, which still asks for ^3) has no patched release.
   toml: '^5.0.1'
+  # jayson 4 (via @solana/web3.js 1.x) pulls stream-json 1, which has no patched
+  # release; jayson 5 drops stream-json and keeps the browser client web3.js uses.
+  'jayson@4': '^5.0.0'
