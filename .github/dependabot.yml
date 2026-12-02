@@ -52,7 +52,8 @@ updates:
     open-pull-requests-limit: 5
 
   # Maintain the Dockerfile's npm-installed tools (docker/tools/*/package-lock.json,
-  # installed with npm ci). Keep pnpm on the major in package.json "packageManager".
+  # installed with npm ci). pnpm is ignored here: it must match package.json
+  # "packageManager" (pnpm@10.22.0), so it is bumped by hand together with that field.
   - package-ecosystem: npm
     directories:
       - /docker/tools/pnpm
@@ -61,7 +62,6 @@ updates:
       interval: monthly
     ignore:
       - dependency-name: pnpm
-        update-types: [version-update:semver-major]
     groups:
       docker-tools:
         patterns:
