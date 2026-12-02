@@ -336,7 +336,8 @@ describe('generateCommand', () => {
         .mocked(prompts.text)
         .mock.calls.find(([o]) => o.message === 'ZIP archive output path')!;
       expect(options.defaultValue).toBe('rwa-project.zip');
-      expect(options.placeholder).toContain('rwa-project.zip');
+      // Tab inserts the placeholder as the answer, so it must be the default name.
+      expect(options.placeholder).toBe(options.defaultValue);
       expect(options.validate?.('')).toBeUndefined();
     });
 
@@ -360,7 +361,7 @@ describe('generateCommand', () => {
         .mocked(prompts.text)
         .mock.calls.find(([o]) => o.message === 'Config export path')!;
       expect(options.defaultValue).toBe('rwa-config.json');
-      expect(options.placeholder).toContain('rwa-config.json');
+      expect(options.placeholder).toBe(options.defaultValue);
       expect(options.validate?.('')).toBeUndefined();
     });
   });
