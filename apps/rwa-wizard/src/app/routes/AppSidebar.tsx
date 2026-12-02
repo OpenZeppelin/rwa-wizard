@@ -168,73 +168,78 @@ export function AppSidebar({ mobileOpen, onMobileOpenChange }: AppSidebarProps):
     </div>
   );
 
+  // `SidebarLayout` renders its children twice (desktop rail and mobile sheet),
+  // so the Address Book dialog lives beside it: inside, every open would mount
+  // two modals and track the open twice.
   return (
-    <SidebarLayout
-      header={headerContent}
-      footer={footerContent}
-      mobileOpen={mobileOpen}
-      onMobileOpenChange={onMobileOpenChange}
-      mobileAriaLabel="Navigation menu"
-    >
-      <div className="flex w-full flex-col gap-12">
-        <SidebarSection>
-          <TargetSelectorSidebar
-            targets={targets}
-            selectedTargetId={selectedTargetId}
-            isWizardRoute={isWizardRoute}
-            activeDraftId={activeDraftId}
-            onCreateForTarget={handleCreateForTarget}
-          />
-          <SidebarButton
-            icon={<ArrowDownToLine className="size-4" />}
-            onClick={() => setImportDialogOpen(true)}
-          >
-            Import
-          </SidebarButton>
-          {draftList.items.length > 0 && (
+    <>
+      <SidebarLayout
+        header={headerContent}
+        footer={footerContent}
+        mobileOpen={mobileOpen}
+        onMobileOpenChange={onMobileOpenChange}
+        mobileAriaLabel="Navigation menu"
+      >
+        <div className="flex w-full flex-col gap-12">
+          <SidebarSection>
+            <TargetSelectorSidebar
+              targets={targets}
+              selectedTargetId={selectedTargetId}
+              isWizardRoute={isWizardRoute}
+              activeDraftId={activeDraftId}
+              onCreateForTarget={handleCreateForTarget}
+            />
             <SidebarButton
-              icon={<ArrowUpFromLine className="size-4" />}
-              onClick={() => void handleExportAllDrafts()}
+              icon={<ArrowDownToLine className="size-4" />}
+              onClick={() => setImportDialogOpen(true)}
             >
-              Export
+              Import
             </SidebarButton>
-          )}
-          <SidebarButton
-            icon={<BookUser className="size-4" />}
-            onClick={() => setAddressBookOpen(true)}
-          >
-            Address Book
-          </SidebarButton>
-          <SidebarButton
-            icon={<BookOpenText className="size-4" />}
-            href={RWA_WIZARD_DOCS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Docs
-          </SidebarButton>
-        </SidebarSection>
+            {draftList.items.length > 0 && (
+              <SidebarButton
+                icon={<ArrowUpFromLine className="size-4" />}
+                onClick={() => void handleExportAllDrafts()}
+              >
+                Export
+              </SidebarButton>
+            )}
+            <SidebarButton
+              icon={<BookUser className="size-4" />}
+              onClick={() => setAddressBookOpen(true)}
+            >
+              Address Book
+            </SidebarButton>
+            <SidebarButton
+              icon={<BookOpenText className="size-4" />}
+              href={RWA_WIZARD_DOCS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Docs
+            </SidebarButton>
+          </SidebarSection>
 
-        <DraftImportDialog
-          open={importDialogOpen}
-          onOpenChange={setImportDialogOpen}
-          onImported={() => void draftList.refresh()}
-        />
-        <AddressBookDialog open={addressBookOpen} onOpenChange={setAddressBookOpen} />
-
-        <SidebarSection title={recentAssetsTitle} grow>
-          <DraftList
-            activeDraftId={activeDraftId}
-            sidebarDraftSelectionId={sidebarDraftSelectionId}
-            savingDraftId={savingDraftId}
-            onLoadDraft={handleLoadDraft}
-            items={draftList.items}
-            isLoading={draftList.isLoading}
-            error={draftList.error}
-            refresh={draftList.refresh}
+          <DraftImportDialog
+            open={importDialogOpen}
+            onOpenChange={setImportDialogOpen}
+            onImported={() => void draftList.refresh()}
           />
-        </SidebarSection>
-      </div>
-    </SidebarLayout>
+
+          <SidebarSection title={recentAssetsTitle} grow>
+            <DraftList
+              activeDraftId={activeDraftId}
+              sidebarDraftSelectionId={sidebarDraftSelectionId}
+              savingDraftId={savingDraftId}
+              onLoadDraft={handleLoadDraft}
+              items={draftList.items}
+              isLoading={draftList.isLoading}
+              error={draftList.error}
+              refresh={draftList.refresh}
+            />
+          </SidebarSection>
+        </div>
+      </SidebarLayout>
+      <AddressBookDialog open={addressBookOpen} onOpenChange={setAddressBookOpen} />
+    </>
   );
 }
