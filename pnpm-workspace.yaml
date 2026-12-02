@@ -54,3 +54,5 @@ overrides:
   'postcss-selector-parser@6': '^6.1.3'
   source-map-js: '^1.2.2'
   'zod@^4.1.5': '^4.6.6'
+  # toml 3 (via @stellar/stellar-sdk, which still asks for ^3) has no patched release.
+  toml: '^5.0.1'
