@@ -1,5 +1,30 @@
 # @openzeppelin/codegen-rwa-stellar
 
+## 0.2.1
+
+### Patch Changes
+
+- [#71](https://github.com/OpenZeppelin/rwa-wizard/pull/71) [`f4a042e`](https://github.com/OpenZeppelin/rwa-wizard/commit/f4a042e03b4a32ed7138a2014dee789bac23472e) Thanks [@pasevin](https://github.com/pasevin)! - `sanitizeDirectoryName` now runs in linear time on any token symbol. The old
+  trailing-hyphen trim (`/-+$/`) could backtrack polynomially on long hyphen runs
+  (CodeQL `js/polynomial-redos`). Each run of non-alphanumeric characters now
+  collapses to one hyphen in a single pass, and only that one leading or trailing
+  hyphen is trimmed.
+
+  Output is unchanged for every input, so ZIP root names and generated projects
+  are byte-identical.
+
+- [#71](https://github.com/OpenZeppelin/rwa-wizard/pull/71) [`f4a042e`](https://github.com/OpenZeppelin/rwa-wizard/commit/f4a042e03b4a32ed7138a2014dee789bac23472e) Thanks [@pasevin](https://github.com/pasevin)! - Generated `deploy.sh` and `bootstrap-demo-mint.sh` no longer print raw signer
+  identities. Stellar CLI accepts a secret key (`S...`) or a seed phrase wherever it
+  takes an identity. Before this change, the scripts echoed `SOURCE_ACCOUNT`,
+  `ADMIN_SOURCE_ACCOUNT` and `MANAGER_SOURCE_ACCOUNT` verbatim to the terminal (and
+  so to CI logs) and wrote them into `deployment-manifest.json`.
+
+  The scripts now define a `display_identity` bash helper that prints identity
+  aliases and `G...` public keys unchanged and replaces secret keys and seed phrases
+  with `<redacted secret>`. The deploy signer summary, the role-signer preflight
+  errors and the manifest's `deploySigner` / `adminSigner` / `managerSigner` fields
+  go through it. Deploy and invoke commands still receive the real identity.
+
 ## 0.2.0
 
 ### Minor Changes

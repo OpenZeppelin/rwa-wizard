@@ -1,5 +1,12 @@
 # @openzeppelin/rwa-wizard-app
 
+## 0.0.4
+
+### Patch Changes
+
+- Updated dependencies [[`f4a042e`](https://github.com/OpenZeppelin/rwa-wizard/commit/f4a042e03b4a32ed7138a2014dee789bac23472e), [`f4a042e`](https://github.com/OpenZeppelin/rwa-wizard/commit/f4a042e03b4a32ed7138a2014dee789bac23472e)]:
+  - @openzeppelin/codegen-rwa-stellar@0.2.1
+
 ## 0.0.3
 
 ### Patch Changes
