@@ -54,6 +54,8 @@ export async function complianceStep(
         const val = await p.text({
           message: `${entry.name} — ${field.label}`,
           placeholder: field.placeholder,
+          // Optional fields: an empty Enter must resolve to '', not undefined.
+          defaultValue: '',
           validate: (input) => {
             const t = input.trim();
             if (field.required && !t) return `${field.label} is required`;
@@ -62,12 +64,14 @@ export async function complianceStep(
           },
         });
         handleWizardCancel(val);
-        const strVal = (val as string).trim();
+        const strVal = typeof val === 'string' ? val.trim() : '';
         if (strVal) config[field.key] = Number(strVal);
       } else if (field.type === 'string[]') {
         const val = await p.text({
           message: `${entry.name} — ${field.label} (comma-separated)`,
           placeholder: field.placeholder,
+          // Optional fields: an empty Enter must resolve to '', not undefined.
+          defaultValue: '',
           validate: (input) => {
             if (field.required && parseCommaSeparatedList(input).length === 0) {
               return `${field.label} is required`;
@@ -76,7 +80,7 @@ export async function complianceStep(
           },
         });
         handleWizardCancel(val);
-        const strVal = (val as string).trim();
+        const strVal = typeof val === 'string' ? val.trim() : '';
         if (strVal) {
           config[field.key] = parseCommaSeparatedList(strVal);
         }
@@ -84,13 +88,15 @@ export async function complianceStep(
         const val = await p.text({
           message: `${entry.name} — ${field.label}`,
           placeholder: field.placeholder,
+          // Optional fields: an empty Enter must resolve to '', not undefined.
+          defaultValue: '',
           validate: (input) => {
             if (field.required && !input.trim()) return `${field.label} is required`;
             return undefined;
           },
         });
         handleWizardCancel(val);
-        const strVal = (val as string).trim();
+        const strVal = typeof val === 'string' ? val.trim() : '';
         if (strVal) config[field.key] = strVal;
       }
     }

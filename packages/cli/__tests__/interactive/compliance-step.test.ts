@@ -136,3 +136,55 @@ describe('complianceStep', () => {
     expect(result.modules[1]).toEqual({ moduleId: 'limit', config: undefined });
   });
 });
+
+// @clack/core 0.5.0 resolves an empty text prompt to `undefined` when it has no
+// defaultValue (it no longer returns the placeholder). Optional fields must treat
+// that as "left empty", not crash.
+describe('complianceStep optional fields left empty', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockPrompts.text.mockReset();
+  });
+
+  const optionalModule = makeModule({
+    id: 'country-allow',
+    name: 'Country Allow-list',
+    configFields: [
+      {
+        key: 'allowedCountries',
+        label: 'Allowed countries',
+        type: 'string[]',
+        required: false,
+        placeholder: 'e.g. CH, SG',
+      },
+      { key: 'allowedUsers', label: 'Allowed users', type: 'string[]', required: false },
+      { key: 'limit', label: 'Limit', type: 'number', required: false, placeholder: 'e.g. 10' },
+      { key: 'note', label: 'Note', type: 'string', required: false, placeholder: 'e.g. text' },
+    ],
+  });
+
+  it('treats an undefined answer as empty for string[], number and string fields', async () => {
+    mockPrompts.multiselect.mockResolvedValueOnce(['country-allow']);
+    mockPrompts.text
+      .mockResolvedValueOnce(undefined) // string[] with a placeholder (country-allow shape)
+      .mockResolvedValueOnce(undefined) // string[] without a placeholder (transfer-allow shape)
+      .mockResolvedValueOnce(undefined) // number
+      .mockResolvedValueOnce(undefined); // string
+
+    const result = await complianceStep([optionalModule]);
+
+    expect(result.modules).toEqual([{ moduleId: 'country-allow', config: undefined }]);
+  });
+
+  it('gives every config prompt an empty defaultValue so clack returns ""', async () => {
+    mockPrompts.multiselect.mockResolvedValueOnce(['country-allow']);
+    mockPrompts.text.mockResolvedValue('');
+
+    await complianceStep([optionalModule]);
+
+    expect(mockPrompts.text).toHaveBeenCalledTimes(4);
+    for (const [options] of mockPrompts.text.mock.calls) {
+      expect(options).toEqual(expect.objectContaining({ defaultValue: '' }));
+    }
+  });
+});
