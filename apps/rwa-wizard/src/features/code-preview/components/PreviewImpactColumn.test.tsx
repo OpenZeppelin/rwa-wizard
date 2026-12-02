@@ -1,5 +1,5 @@
 import { act, render, type RenderResult } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import type { RWAConfig } from '@openzeppelin/rwa-config';
 import { logger } from '@openzeppelin/ui-utils';
@@ -507,7 +507,7 @@ describe('PreviewImpactColumn', () => {
   describe('finishes a range activation against the tree that arrives (INV-19)', () => {
     const STALE = { identity: TEST_IDENTITY, liveIdentity: 'moved' } as const;
 
-    let revealSpy: ReturnType<typeof vi.fn>;
+    let revealSpy: Mock<(target: { path: string }) => void>;
 
     /** `onReveal`'s arguments, typed for the range half the harness prop elides. */
     function calls(): { path: string; range?: { startLine: number; endLine: number } }[] {
