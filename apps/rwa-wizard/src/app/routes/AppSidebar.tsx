@@ -169,8 +169,8 @@ export function AppSidebar({ mobileOpen, onMobileOpenChange }: AppSidebarProps):
   );
 
   // `SidebarLayout` renders its children twice (desktop rail and mobile sheet),
-  // so the Address Book dialog lives beside it: inside, every open would mount
-  // two modals and track the open twice.
+  // so the dialogs live beside it: inside, every open would mount two modals,
+  // one Escape would close both, and the Address Book would track each open twice.
   return (
     <>
       <SidebarLayout
@@ -219,12 +219,6 @@ export function AppSidebar({ mobileOpen, onMobileOpenChange }: AppSidebarProps):
             </SidebarButton>
           </SidebarSection>
 
-          <DraftImportDialog
-            open={importDialogOpen}
-            onOpenChange={setImportDialogOpen}
-            onImported={() => void draftList.refresh()}
-          />
-
           <SidebarSection title={recentAssetsTitle} grow>
             <DraftList
               activeDraftId={activeDraftId}
@@ -239,6 +233,11 @@ export function AppSidebar({ mobileOpen, onMobileOpenChange }: AppSidebarProps):
           </SidebarSection>
         </div>
       </SidebarLayout>
+      <DraftImportDialog
+        open={importDialogOpen}
+        onOpenChange={setImportDialogOpen}
+        onImported={() => void draftList.refresh()}
+      />
       <AddressBookDialog open={addressBookOpen} onOpenChange={setAddressBookOpen} />
     </>
   );
