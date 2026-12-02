@@ -139,17 +139,28 @@ jobs:
           # release, so it never appears in a release commit.
           find . -type f -executable ! -path "./.husky/*" ! -path "./node_modules/*" ! -path "./.git/*" ! -path "./scripts/changesets/*" -exec chmod -x {} \; 2>/dev/null || true
 
+      # `npm stage publish` requires npm >= 11.15.0. The npm that ships with Node is
+      # used as is: pinning the exact Node release pins its bundled npm (Node 24.22.3
+      # bundles npm 11.19.1), so there is no separate npm install to pin by hash.
+      # Bump node-version deliberately; the next step fails if npm is too old.
       - name: Configure npm trusted publishing
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "24"
+          node-version: "24.22.3"
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
-      # `npm stage publish` requires npm >= 11.15.0. Node 24 currently ships an
-      # older bundling (e.g. 11.13.x), so upgrade the global CLI for this job.
-      - name: Upgrade npm for staged publishing
-        run: npm install -g npm@11.15.0
+      - name: Check npm for staged publishing
+        run: |
+          npm_version="$(npm --version)"
+          echo "node $(node --version), npm ${npm_version} at $(command -v npm)"
+          node -e '
+            const [maj, min] = process.argv[1].split(".").map(Number);
+            // Fail closed: non-numeric output gives NaN, which must not pass.
+            if (!(maj > 11 || (maj === 11 && min >= 15))) {
+              console.error("npm \"" + process.argv[1] + "\" is not 11.15.0 or newer, which npm stage publish needs");
+              process.exit(1);
+            }' "${npm_version}"
 
       - name: Create Release Pull Request or stage packages on npm
         id: changesets
