@@ -50,3 +50,21 @@ updates:
     commit-message:
       prefix: 'chore(deps): '
     open-pull-requests-limit: 5
+
+  # Maintain the Dockerfile's npm-installed tools (docker/tools/*/package-lock.json,
+  # installed with npm ci). Keep pnpm on the major in package.json "packageManager".
+  - package-ecosystem: npm
+    directories:
+      - /docker/tools/pnpm
+      - /docker/tools/serve
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: pnpm
+        update-types: [version-update:semver-major]
+    groups:
+      docker-tools:
+        patterns:
+          - '*'
+    commit-message:
+      prefix: 'chore(deps): '
