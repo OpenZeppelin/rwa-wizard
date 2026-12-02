@@ -28,8 +28,6 @@ jobs:
     permissions:
       id-token: write
       contents: read
-      packages: write
-      attestations: write
 
     env:
       REGISTRY: '${{ secrets.REGISTRY }}'
