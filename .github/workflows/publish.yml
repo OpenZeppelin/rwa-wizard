@@ -9,8 +9,9 @@
 #   2. Trusted publisher allowed actions include `npm stage publish`
 #      (stage-only is preferred; direct `npm publish` may be disabled org-wide)
 #
-# After CI succeeds, a maintainer must approve each staged version with 2FA
-# (npmjs.com Staged Packages tab, or `npm stage approve <pkg>@<version>`).
+# After CI succeeds, an npm maintainer of the package (write access, 2FA enabled)
+# must approve each staged version: npmjs.com Staged Packages tab, or
+# `npm stage list <pkg>` to find the stage id, then `npm stage approve <stage-id>`.
 
 name: Release
 
