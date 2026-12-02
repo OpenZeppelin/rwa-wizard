@@ -147,18 +147,24 @@ jobs:
 
       - name: Create Release Pull Request or stage packages on npm
         id: changesets
-        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
+          # v2 only authenticates with this input; it no longer reads GITHUB_TOKEN from
+          # the step env. It passes this token as GITHUB_TOKEN to `changeset version`
+          # (changelog-github reads it there) and to the publish script.
+          github-token: ${{ steps.gh-app-token.outputs.token }}
           # PATH shim rewrites Changesets' `pnpm publish` → `npm stage publish`.
           # Packages land in the npm stage queue until a maintainer approves with 2FA.
-          publish: pnpm release:stage
-          # Use github-api commit mode for automatic commit signing via GitHub App
-          commitMode: "github-api"
+          publish-script: pnpm release:stage
+          # Push release commits and tags through the GitHub API (v2 default), so they
+          # are signed and attributed to the GitHub App. Replaces v1's commitMode: github-api.
+          push-with-git-cli: false
           # Use conventional commit format to satisfy commitlint
-          commit: "chore(release): version packages"
-          title: "chore(release): version packages"
+          commit-message: "chore(release): version packages"
+          pr-title: "chore(release): version packages"
+          # Tag each staged package and create its GitHub release (v1 createGithubReleases).
+          create-github-releases: true
         env:
-          GITHUB_TOKEN: ${{ steps.gh-app-token.outputs.token }}
           NPM_CONFIG_PROVENANCE: true
           TARBALL: ${{ needs.provenance.outputs.package-name }}
           NPM_CONFIG_ACCESS: public
