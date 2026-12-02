@@ -1,0 +1,8 @@
+{
+  "name": "rwa-wizard-docker-serve",
+  "private": true,
+  "description": "Pins the static file server used by the Dockerfile runtime stage; installed with npm ci so every package is checked against package-lock.json hashes.",
+  "dependencies": {
+    "serve": "14.2.8"
+  }
+}
