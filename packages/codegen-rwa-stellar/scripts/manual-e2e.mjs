@@ -161,6 +161,35 @@ function describeIdentity(value) {
   return normalized;
 }
 
+const IDENTITY_ENV_KEYS = [
+  'SOURCE_ACCOUNT',
+  'STELLAR_ACCOUNT',
+  'SIGN_WITH_KEY',
+  'STELLAR_SIGN_WITH_KEY',
+  'STELLAR_E2E_ADDRESS',
+];
+
+/**
+ * Error messages can quote identity values from the environment or argv (an
+ * unknown argument, an --address that is not a G... key). Mask every known secret
+ * identity value, longest first so one containing another is masked whole, then
+ * any remaining S... secret key, before the message is printed.
+ */
+function redactSecrets(text) {
+  const secrets = [
+    ...new Set(
+      [...IDENTITY_ENV_KEYS.map((key) => process.env[key]), ...process.argv.slice(2)]
+        .map((value) => value?.trim())
+        .filter((value) => value && describeIdentity(value) !== value)
+    ),
+  ].sort((a, b) => b.length - a.length);
+  const masked = secrets.reduce(
+    (output, secret) => output.split(secret).join('<redacted secret>'),
+    text
+  );
+  return masked.replace(/\bS[A-Z2-7]{55}\b/g, '<redacted secret>');
+}
+
 function replacePlaceholderAddresses(value, address) {
   if (typeof value === 'string') {
     return value === PLACEHOLDER_ADDRESS ? address : value;
@@ -354,6 +383,6 @@ function main() {
 try {
   main();
 } catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
+  console.error(redactSecrets(error instanceof Error ? error.message : String(error)));
   process.exit(1);
 }
