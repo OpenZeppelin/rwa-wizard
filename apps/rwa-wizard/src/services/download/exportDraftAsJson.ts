@@ -11,8 +11,20 @@ function draftSlug(
   fallbackId: string
 ): string {
   const candidate = (title || symbol || '').toLowerCase().trim();
-  const normalized = candidate.replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+  const normalized = trimHyphens(candidate.replace(/[^a-z0-9-]+/g, '-'));
   return normalized || fallbackId.slice(0, 8);
+}
+
+/**
+ * Strips leading and trailing hyphens in one linear pass. A `/-+$/` regex
+ * backtracks quadratically on long hyphen runs that don't end the string.
+ */
+function trimHyphens(value: string): string {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === '-') start++;
+  while (end > start && value[end - 1] === '-') end--;
+  return value.slice(start, end);
 }
 
 function downloadJsonFile(json: string, filename: string): void {
