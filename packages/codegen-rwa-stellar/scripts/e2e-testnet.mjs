@@ -69,6 +69,15 @@ Notes:
 `);
 }
 
+/**
+ * An unrecognised argv token may be a secret (an unquoted seed phrase splits into
+ * single words; a value after a mistyped flag lands here too), so only flag-like
+ * tokens are echoed, without any `=value` part.
+ */
+function describeUnknownArg(arg) {
+  return arg.startsWith('-') ? arg.split('=')[0] : '<value not shown>';
+}
+
 function parseArgs(argv) {
   const options = {
     sourceAccount:
@@ -119,7 +128,7 @@ function parseArgs(argv) {
         printUsage();
         process.exit(0);
       default:
-        throw new Error(`Unknown argument: ${arg}`);
+        throw new Error(`Unknown argument: ${describeUnknownArg(arg)}`);
     }
   }
 
@@ -185,6 +194,26 @@ function redactChildOutput(text, args, env) {
     (output, secret) => output.split(secret).join(describeIdentity(secret)),
     text
   );
+}
+
+/**
+ * Mask every known secret identity value from the identity env vars and argv
+ * (longest first), then any remaining S... secret key, before a top-level error
+ * is printed. Node's uncaught-error output would print it verbatim.
+ */
+function redactSecrets(text) {
+  const secrets = [
+    ...new Set(
+      [...IDENTITY_ENV_KEYS.map((key) => process.env[key]), ...process.argv.slice(2)]
+        .map((value) => value?.trim())
+        .filter((value) => value && describeIdentity(value) !== value)
+    ),
+  ].sort((a, b) => b.length - a.length);
+  const masked = secrets.reduce(
+    (output, secret) => output.split(secret).join('<redacted secret>'),
+    text
+  );
+  return masked.replace(/\bS[A-Z2-7]{55}\b/g, '<redacted secret>');
 }
 
 function mustRunResult(command, args, options = {}) {
@@ -1133,4 +1162,9 @@ function main() {
   );
 }
 
-main();
+try {
+  main();
+} catch (error) {
+  console.error(redactSecrets(error instanceof Error ? error.message : String(error)));
+  process.exit(1);
+}

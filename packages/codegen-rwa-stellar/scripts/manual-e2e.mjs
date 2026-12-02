@@ -57,6 +57,15 @@ Notes:
 `);
 }
 
+/**
+ * An unrecognised argv token may be a secret (an unquoted seed phrase splits into
+ * single words; a value after a mistyped flag lands here too), so only flag-like
+ * tokens are echoed, without any `=value` part.
+ */
+function describeUnknownArg(arg) {
+  return arg.startsWith('-') ? arg.split('=')[0] : '<value not shown>';
+}
+
 function parseArgs(argv) {
   const options = {
     configPath: DEFAULT_CONFIG_PATH,
@@ -97,7 +106,7 @@ function parseArgs(argv) {
         printUsage();
         process.exit(0);
       default:
-        throw new Error(`Unknown argument: ${arg}`);
+        throw new Error(`Unknown argument: ${describeUnknownArg(arg)}`);
     }
   }
 
