@@ -98,11 +98,11 @@ export async function generateCommand(opts: GenerateOptions): Promise<void> {
     if (needsZipPath) {
       const zipPath = await p.text({
         message: 'ZIP archive output path',
-        placeholder: 'e.g. rwa-project.zip',
+        placeholder: '(default rwa-project.zip)',
         defaultValue: 'rwa-project.zip',
-        validate: (v) => {
-          if (!v.trim()) return 'Path is required';
-        },
+        // clack validates the raw input before applying defaultValue: accept an
+        // empty answer so the default is used, reject whitespace-only paths.
+        validate: (v) => (v && !v.trim() ? 'Path is required' : undefined),
       });
 
       if (p.isCancel(zipPath)) process.exit(0);
@@ -211,10 +211,10 @@ async function offerConfigExport(config: RWAConfig): Promise<void> {
 
   const exportPath = await p.text({
     message: 'Config export path',
+    placeholder: '(default rwa-config.json)',
     defaultValue: 'rwa-config.json',
-    validate: (v) => {
-      if (!v.trim()) return 'Path is required';
-    },
+    // Empty input takes the default (see the ZIP path prompt above).
+    validate: (v) => (v && !v.trim() ? 'Path is required' : undefined),
   });
 
   if (p.isCancel(exportPath)) return;

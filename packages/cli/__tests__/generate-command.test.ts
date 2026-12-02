@@ -319,5 +319,49 @@ describe('generateCommand', () => {
       );
       expect(writeZip).toHaveBeenCalledWith(expect.any(Object), '/tmp/rwa-out.zip');
     });
+
+    // clack runs validate on the raw input before applying defaultValue, so a
+    // validator that rejects '' would make the default unreachable.
+    it('lets an empty zip path fall back to rwa-project.zip', async () => {
+      const prompts = await import('@clack/prompts');
+      vi.mocked(prompts.text).mockResolvedValueOnce('rwa-project.zip');
+      vi.mocked(runWizard).mockResolvedValue({
+        config: createValidConfig(),
+        outputFormat: 'zip',
+      });
+
+      await generateCommand({ output: '.', chain: 'stellar' });
+
+      const [options] = vi
+        .mocked(prompts.text)
+        .mock.calls.find(([o]) => o.message === 'ZIP archive output path')!;
+      expect(options.defaultValue).toBe('rwa-project.zip');
+      expect(options.placeholder).toContain('rwa-project.zip');
+      expect(options.validate?.('')).toBeUndefined();
+    });
+
+    it('lets an empty config export path fall back to rwa-config.json', async () => {
+      const prompts = await import('@clack/prompts');
+      const target = join(tmpdir(), `rwa-config-export-${process.pid}.json`);
+      vi.mocked(prompts.confirm).mockResolvedValueOnce(true);
+      vi.mocked(prompts.text).mockResolvedValueOnce(target);
+      vi.mocked(runWizard).mockResolvedValue({
+        config: createValidConfig(),
+        outputFormat: 'files',
+      });
+
+      try {
+        await generateCommand({ output: '/output', chain: 'stellar' });
+      } finally {
+        rmSync(target, { force: true });
+      }
+
+      const [options] = vi
+        .mocked(prompts.text)
+        .mock.calls.find(([o]) => o.message === 'Config export path')!;
+      expect(options.defaultValue).toBe('rwa-config.json');
+      expect(options.placeholder).toContain('rwa-config.json');
+      expect(options.validate?.('')).toBeUndefined();
+    });
   });
 });
