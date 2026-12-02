@@ -9,8 +9,9 @@
 #   2. Trusted publisher allowed actions include `npm stage publish`
 #      (stage-only is preferred; direct `npm publish` may be disabled org-wide)
 #
-# After CI succeeds, a maintainer must approve each staged version with 2FA
-# (npmjs.com Staged Packages tab, or `npm stage approve <pkg>@<version>`).
+# After CI succeeds, an npm maintainer of the package (write access, 2FA enabled)
+# must approve each staged version: npmjs.com Staged Packages tab, or
+# `npm stage list <pkg>` to find the stage id, then `npm stage approve <stage-id>`.
 
 name: Release
 
@@ -130,11 +131,16 @@ jobs:
           # Make Husky files non-executable (GitHub API doesn't support executable files)
           chmod -x .husky/commit-msg .husky/pre-commit .husky/pre-push 2>/dev/null || true
 
-          # Find and make any other executable files non-executable (except in .husky/)
-          find . -type f -executable ! -path "./.husky/*" ! -path "./node_modules/*" ! -path "./.git/*" -exec chmod -x {} \; 2>/dev/null || true
+          # Find and make any other executable files non-executable (except in .husky/).
+          # Keep scripts/changesets/ executable: `pnpm release:stage` puts the
+          # wrap-staged pnpm shim first on PATH, and a non-executable shim is skipped
+          # by PATH lookup, so Changesets would run the real `pnpm publish` instead of
+          # `npm stage publish`. The shim is committed as 100755 and never changes in a
+          # release, so it never appears in a release commit.
+          find . -type f -executable ! -path "./.husky/*" ! -path "./node_modules/*" ! -path "./.git/*" ! -path "./scripts/changesets/*" -exec chmod -x {} \; 2>/dev/null || true
 
       - name: Configure npm trusted publishing
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
           registry-url: https://registry.npmjs.org
@@ -147,22 +153,39 @@ jobs:
 
       - name: Create Release Pull Request or stage packages on npm
         id: changesets
-        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
+          # v2 only authenticates with this input; it no longer reads GITHUB_TOKEN from
+          # the step env. It passes this token as GITHUB_TOKEN to `changeset version`
+          # (changelog-github reads it there) and to the publish script.
+          github-token: ${{ steps.gh-app-token.outputs.token }}
           # PATH shim rewrites Changesets' `pnpm publish` → `npm stage publish`.
           # Packages land in the npm stage queue until a maintainer approves with 2FA.
-          publish: pnpm release:stage
-          # Use github-api commit mode for automatic commit signing via GitHub App
-          commitMode: "github-api"
+          publish-script: pnpm release:stage
+          # Push release commits and tags through the GitHub API (v2 default), so they
+          # are signed and attributed to the GitHub App. Replaces v1's commitMode: github-api.
+          push-with-git-cli: false
           # Use conventional commit format to satisfy commitlint
-          commit: "chore(release): version packages"
-          title: "chore(release): version packages"
+          commit-message: "chore(release): version packages"
+          pr-title: "chore(release): version packages"
+          # Tag each staged package and create its GitHub release (v1 createGithubReleases).
+          create-github-releases: true
         env:
-          GITHUB_TOKEN: ${{ steps.gh-app-token.outputs.token }}
           NPM_CONFIG_PROVENANCE: true
           TARBALL: ${{ needs.provenance.outputs.package-name }}
           NPM_CONFIG_ACCESS: public
           SKIP_PUBLISH_BUILD: true
+          # The wrap-staged shim appends one line per staged package here.
+          WRAP_STAGED_LOG: ${{ runner.temp }}/wrap-staged.log
+
+      - name: Show packages staged through wrap-staged
+        if: always()
+        run: |
+          if [ -s "${{ runner.temp }}/wrap-staged.log" ]; then
+            cat "${{ runner.temp }}/wrap-staged.log"
+          else
+            echo "wrap-staged: no packages staged in this run"
+          fi
 
       - name: Extract version from package.json
         id: extract_version
