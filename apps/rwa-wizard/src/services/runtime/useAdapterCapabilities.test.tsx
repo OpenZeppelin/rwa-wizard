@@ -4,7 +4,7 @@
  * links for the network the wizard is on, not the first network in the
  * adapter's catalog (Stellar's is mainnet).
  */
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { ReactNode } from 'react';
 
@@ -41,6 +41,7 @@ function ownerExplorerUrl(): string | null | undefined {
 describe('useExplorer follows the active wizard network', () => {
   beforeEach(() => {
     wizardStore.reset();
+    wizardStore.setActiveNetworkId(null);
   });
 
   it('starts from a catalog whose first network is not testnet', () => {
@@ -61,6 +62,23 @@ describe('useExplorer follows the active wizard network', () => {
   it('gives no link for a network the adapter does not know', () => {
     wizardStore.setActiveNetworkId('stellar-unknown');
     expect(ownerExplorerUrl()).toBeUndefined();
+  });
+
+  it('still links to testnet after the wizard is reset on the same route', () => {
+    // `WizardPage` sets the id from the route; sidebar "Create", Cancel and
+    // deleting the active draft then call `reset()` without leaving the route,
+    // so nothing sets it again.
+    wizardStore.setActiveNetworkId('stellar-testnet');
+    const { result } = renderHook(() => useExplorer(), { wrapper });
+
+    act(() => {
+      wizardStore.reset();
+      wizardStore.setTargetId('stellar');
+    });
+
+    expect(result.current?.getExplorerUrl(OWNER)).toBe(
+      `https://stellar.expert/explorer/testnet/account/${OWNER}`
+    );
   });
 
   it('honours an explicit network name over the active network', () => {
