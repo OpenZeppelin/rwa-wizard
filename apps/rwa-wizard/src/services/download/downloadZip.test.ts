@@ -1,11 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { downloadZip } from './downloadZip';
 
 describe('downloadZip', () => {
-  let createObjectURLSpy: ReturnType<typeof vi.fn>;
-  let revokeObjectURLSpy: ReturnType<typeof vi.fn>;
-  let clickSpy: ReturnType<typeof vi.fn>;
+  let createObjectURLSpy: Mock<typeof URL.createObjectURL>;
+  let revokeObjectURLSpy: Mock<typeof URL.revokeObjectURL>;
+  let clickSpy: Mock<() => void>;
   let appendedElements: Node[];
   let removedElements: Node[];
 

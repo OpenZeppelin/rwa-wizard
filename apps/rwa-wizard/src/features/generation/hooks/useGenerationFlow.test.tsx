@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { createTestCodegenService } from '../../../services/codegen';
 import type { RwaCodegenService } from '../../../services/codegen/types';
@@ -228,8 +228,8 @@ describe('useGenerationFlow', () => {
   });
 
   describe('download()', () => {
-    let createObjectURLSpy: ReturnType<typeof vi.fn>;
-    let revokeObjectURLSpy: ReturnType<typeof vi.fn>;
+    let createObjectURLSpy: Mock<typeof URL.createObjectURL>;
+    let revokeObjectURLSpy: Mock<typeof URL.revokeObjectURL>;
 
     beforeEach(() => {
       createObjectURLSpy = vi.fn().mockReturnValue('blob:http://localhost/fake-url');
