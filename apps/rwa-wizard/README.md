@@ -7,7 +7,7 @@ A React-based application for configuring real-world asset token projects across
 ### Prerequisites
 
 - Node.js >= 20.19.0
-- pnpm >= 10.22.0
+- pnpm >= 10.34.5
 
 ### Installation
 

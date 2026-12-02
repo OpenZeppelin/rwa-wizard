@@ -3,6 +3,6 @@
   "private": true,
   "description": "Pins the pnpm CLI used by the Dockerfile build stage; installed with npm ci so every package is checked against package-lock.json hashes.",
   "dependencies": {
-    "pnpm": "10.22.0"
+    "pnpm": "10.34.5"
   }
 }

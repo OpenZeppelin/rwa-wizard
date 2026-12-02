@@ -29,7 +29,7 @@
     "fix-all": "pnpm format && pnpm lint:fix",
     "prepare": "husky",
     "commit": "git-cz",
-    "install-pnpm": "npm install -g pnpm@10.22.0",
+    "install-pnpm": "npm install -g pnpm@10.34.5",
     "changeset": "changeset",
     "version": "changeset version",
     "release": "pnpm build && pnpm release:stage",
@@ -94,5 +94,5 @@
   "engines": {
     "node": ">=22.13.0"
   },
-  "packageManager": "pnpm@10.22.0"
+  "packageManager": "pnpm@10.34.5"
 }
