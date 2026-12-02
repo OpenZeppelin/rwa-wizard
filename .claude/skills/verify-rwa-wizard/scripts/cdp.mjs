@@ -19,10 +19,21 @@
 //   wait-text TEXT [--gone] [--timeout MS] visible document text (innerText) contains TEXT
 //   text [--out FILE]                      document.body.innerText
 //   screenshot --out FILE [--full]
+//   viewport --width W [--height H] | --reset   mobile emulation held until reset; reports overflow
 //   eval JS                                read-only inspection; never use it to drive the app
+//   record-console FILE                    (launch only) log console/exceptions/browser log as JSON lines
 //   downloads                              list files Chrome wrote to <run>/evidence/downloads
 //   wait-download FILE [--timeout MS]      wait until FILE is fully written to the download dir
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import {
+  appendFileSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const STATE_FILE = process.env.RWA_VERIFY_BROWSER_STATE;
@@ -304,6 +315,66 @@ const { pos, opts } = parseArgs(process.argv.slice(2));
 const cmd = pos[0];
 const timeout = Number(opts.timeout ?? 15000);
 
+if (cmd === 'record-console') {
+  // Long-lived (started by `verify.sh launch`, stopped by cleanup): appends every console
+  // message, uncaught exception and browser log entry of the pinned tab to FILE as JSON lines.
+  const file = pos[1];
+  if (!file) fail('usage: record-console FILE');
+  const targets = await pageTargets();
+  const target = targets.find((t) => t.id === state.targetId);
+  if (!target) fail(`pinned tab ${state.targetId} is gone`);
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  const write = (entry) =>
+    appendFileSync(file, `${JSON.stringify({ t: new Date().toISOString(), ...entry })}\n`);
+  ws.onopen = () => {
+    let id = 0;
+    for (const method of ['Runtime.enable', 'Log.enable'])
+      ws.send(JSON.stringify({ id: ++id, method }));
+  };
+  ws.onmessage = (ev) => {
+    const { method, params } = JSON.parse(ev.data);
+    if (method === 'Runtime.consoleAPICalled') {
+      const text = params.args
+        .map((a) => (a.value !== undefined ? String(a.value) : (a.description ?? a.type)))
+        .join(' ');
+      const top = params.stackTrace?.callFrames?.[0];
+      write({
+        source: 'console',
+        level: params.type,
+        text,
+        url: top ? `${top.url}:${top.lineNumber + 1}` : undefined,
+      });
+    } else if (method === 'Runtime.exceptionThrown') {
+      const d = params.exceptionDetails;
+      write({
+        source: 'exception',
+        level: 'error',
+        text: d.exception?.description ?? d.text,
+        url: d.url,
+      });
+    } else if (method === 'Log.entryAdded') {
+      const e = params.entry;
+      write({ source: `log:${e.source}`, level: e.level, text: e.text, url: e.url });
+    }
+  };
+  ws.onclose = () => process.exit(0);
+  await new Promise(() => {});
+}
+
+if (cmd === 'viewport-hold') {
+  // Internal: holds a device-metrics override on the pinned tab until killed.
+  const [width, height] = [Number(pos[1]), Number(pos[2])];
+  const holder = await connect();
+  await holder.send('Emulation.setDeviceMetricsOverride', {
+    width,
+    height,
+    deviceScaleFactor: 2,
+    mobile: true,
+  });
+  await holder.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await new Promise(() => {});
+}
+
 if (cmd === 'tabs') {
   const targets = await pageTargets();
   for (const t of targets) console.log(`${t.id === state.targetId ? '*' : ' '} ${t.id} ${t.url}`);
@@ -448,6 +519,43 @@ try {
       mkdirSync(dirname(opts.out), { recursive: true });
       writeFileSync(opts.out, Buffer.from(r.data, 'base64'));
       console.log(`wrote ${opts.out}`);
+      break;
+    }
+    case 'viewport': {
+      // Phone/tablet widths: headless Chrome will not size a window below ~500px, and a device
+      // metrics override is cleared when its CDP session closes. So a detached holder process
+      // keeps one session open with the override until `viewport --reset` or cleanup.
+      const pidFile = join(dirname(STATE_FILE), 'viewport.pid');
+      try {
+        process.kill(Number(readFileSync(pidFile, 'utf8')), 'SIGTERM');
+      } catch {}
+      try {
+        unlinkSync(pidFile);
+      } catch {}
+      if (!opts.reset) {
+        const width = Number(opts.width);
+        const height = Number(opts.height ?? 844);
+        if (!width) fail('usage: viewport --width W [--height H] | viewport --reset');
+        const child = spawn(
+          process.execPath,
+          [process.argv[1], 'viewport-hold', String(width), String(height)],
+          {
+            detached: true,
+            stdio: 'ignore',
+            env: process.env,
+          }
+        );
+        child.unref();
+        writeFileSync(pidFile, String(child.pid));
+      }
+      await sleep(1200);
+      const m = await evaluate(
+        cdp,
+        '({inner: innerWidth, scroll: document.documentElement.scrollWidth, height: innerHeight})'
+      );
+      console.log(
+        `viewport ${m.inner}x${m.height}; page scrollWidth ${m.scroll}${m.scroll > m.inner ? ' (HORIZONTAL OVERFLOW)' : ''}`
+      );
       break;
     }
     case 'eval': {

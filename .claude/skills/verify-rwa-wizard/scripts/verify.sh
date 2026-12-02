@@ -5,6 +5,7 @@
 #   verify.sh launch [--cli-only] [--skip-install] [--skip-build]
 #   verify.sh doctor
 #   verify.sh browser <cdp.mjs command...>       e.g. browser click --role button --name "Next"
+#   verify.sh console [--errors]                 browser console/exception log recorded since launch
 #   verify.sh cli <label> -- <rwa-wizard args...> one-shot CLI run, transcript in evidence/cli/<label>/
 #   verify.sh pty start <name> [-- <rwa-wizard args...>]   (default args: generate -o ./out)
 #   verify.sh pty type <name> <text> | key <name> <tmux-key...> | wait <name> <text> [timeout_s]
@@ -37,6 +38,8 @@ current_run() {
 }
 
 set_run_paths() {
+  # Run ids are launch timestamps; anything else (a path, an empty value) never reaches rm -rf.
+  printf '%s' "$1" | grep -Eq '^[0-9]{8}-[0-9]{6}$' || die "bad run id '$1' (expected YYYYMMDD-HHMMSS)"
   RUN_ID="$1"
   RUN_DIR="$VERIFY_ROOT/$RUN_ID"
   STATE="$RUN_DIR/state"       # pids, ports, chrome profile, tmux socket: removed by cleanup
@@ -115,25 +118,54 @@ cmd_launch() {
   local prev
   prev="$(current_run)"
   if [ -n "$prev" ] && [ -d "$VERIFY_ROOT/$prev/state" ]; then
-    die "run $prev still has live state; run 'verify.sh cleanup' first (or set RWA_VERIFY_RUN to a new id)"
+    die "run $prev still has live state; run 'verify.sh cleanup' first"
   fi
-  set_run_paths "$(date +%Y%m%d-%H%M%S)"
+  local id
+  id="$(date +%Y%m%d-%H%M%S)"
+  while [ -e "$VERIFY_ROOT/$id" ]; do sleep 1; id="$(date +%Y%m%d-%H%M%S)"; done
+  set_run_paths "$id"
   mkdir -p "$STATE" "$EV/downloads" || die "cannot create $RUN_DIR"
   printf '%s' "$RUN_ID" >"$VERIFY_ROOT/current"
   {
     say "run: $RUN_ID"
     say "repo: $REPO"
-    say "head: $(git -C "$REPO" rev-parse --short HEAD) ($(git -C "$REPO" rev-parse --abbrev-ref HEAD)), $(git -C "$REPO" status --porcelain | wc -l | tr -d ' ') dirty paths"
+    say "head: $(git -C "$REPO" rev-parse --short HEAD) ($(git -C "$REPO" rev-parse --abbrev-ref HEAD)), $(git -C "$REPO" --no-optional-locks status --porcelain | wc -l | tr -d ' ') dirty paths"
     say "started: $(date -u +%FT%TZ)"
   } >"$EV/run.txt"
   say "run $RUN_ID -> $RUN_DIR"
 
   if [ "$skip_install" = 0 ]; then
-    say "== install (registry mode): pnpm dev:npm"
-    (cd "$REPO" && pnpm dev:npm) >"$EV/install.log" 2>&1 || die "pnpm dev:npm failed; see $EV/install.log"
+    # Reinstalls the target's node_modules, through the heavy queue. A registry lockfile gets a
+    # frozen install; 'pnpm dev:npm' (rm -rf node_modules, install --force) only leaves local mode.
+    local lock="$REPO/pnpm-lock.yaml" lock_dirty_before=0 install_cmd
+    git -C "$REPO" diff --quiet HEAD -- pnpm-lock.yaml || lock_dirty_before=1
+    if [ "$(grep -c packed-packages "$lock" || true)" = 0 ]; then
+      install_cmd="pnpm install --frozen-lockfile"
+    elif [ "${RWA_VERIFY_ALLOW_LOCAL:-0}" = 1 ]; then
+      install_cmd=""
+      say "== install skipped: local upstream lockfile and RWA_VERIFY_ALLOW_LOCAL=1"
+    else
+      install_cmd="pnpm dev:npm"
+    fi
+    if [ -n "$install_cmd" ]; then
+      say "== install through the heavy queue: $install_cmd"
+      # shellcheck disable=SC2086 # install_cmd is one of two fixed commands
+      (cd "$REPO" && heavy $install_cmd) 2>&1 | tee "$EV/install.log" | grep --line-buffered -E '^(heavy-run|heavy lock)'
+      [ "${PIPESTATUS[0]}" = 0 ] || die "$install_cmd failed; see $EV/install.log"
+      if ! git -C "$REPO" diff --quiet HEAD -- pnpm-lock.yaml; then
+        if [ "$lock_dirty_before" = 1 ] && [ "$install_cmd" != "pnpm dev:npm" ]; then
+          say "   WARNING: pnpm-lock.yaml differs from HEAD (it already did before install)"
+          say "WARNING: pnpm-lock.yaml differs from HEAD (uncommitted before install)" >>"$EV/run.txt"
+        else
+          git -C "$REPO" diff HEAD -- pnpm-lock.yaml >"$EV/lockfile-drift.diff"
+          say "LOCKFILE DRIFT after $install_cmd; see evidence/lockfile-drift.diff" >>"$EV/run.txt"
+          die "pnpm-lock.yaml drifted after $install_cmd (diff in $EV/lockfile-drift.diff). Restore it with 'git checkout HEAD -- pnpm-lock.yaml', run 'verify.sh cleanup', then launch again"
+        fi
+      fi
+    fi
   fi
   if ! install_mode_ok; then
-    [ "${RWA_VERIFY_ALLOW_LOCAL:-0}" = 1 ] || die "install is not in registry mode (lockfile has packed-packages or kit is a local pack); run 'pnpm dev:npm'"
+    [ "${RWA_VERIFY_ALLOW_LOCAL:-0}" = 1 ] || die "install is not in registry mode (lockfile has packed-packages or kit is a local pack); launch without --skip-install (it runs pnpm dev:npm through the queue)"
     say "   local upstream mode (RWA_VERIFY_ALLOW_LOCAL=1): kit -> $(readlink "$APP_DIR/node_modules/@openzeppelin/ui-components")"
     say "local upstream install (RWA_VERIFY_ALLOW_LOCAL=1)" >>"$EV/run.txt"
   fi
@@ -163,7 +195,7 @@ cmd_launch() {
   say "== dev server on 127.0.0.1:$port"
   (
     cd "$APP_DIR" || exit 1
-    VITE_GA_TAG_ID= nohup "$SCRIPT_DIR/verify.sh" __serve "$port" >"$EV/server.log" 2>&1 &
+    VITE_GA_TAG_ID= nohup "$SCRIPT_DIR/verify.sh" __serve "$port" </dev/null >"$EV/server.log" 2>&1 &
     printf '%s' "$!" >"$STATE/server-wrapper.pid"
   )
   wrapper_pid="$(read_state server-wrapper.pid)"
@@ -189,7 +221,7 @@ cmd_launch() {
   cdp_port="$(free_port)"
   "$chrome" $headless_flag --remote-debugging-port="$cdp_port" --user-data-dir="$STATE/chrome-profile" \
     --no-first-run --no-default-browser-check --use-mock-keychain --password-store=basic \
-    --window-size=1440,1000 about:blank >"$STATE/chrome.log" 2>&1 &
+    --window-size=1440,1000 about:blank </dev/null >"$STATE/chrome.log" 2>&1 &
   chrome_pid=$!
   printf '%s' "$chrome_pid" >"$STATE/chrome.pid"
   waited=0
@@ -206,7 +238,19 @@ cmd_launch() {
   cat >"$STATE/browser.json" <<JSON
 {"cdpPort": $cdp_port, "targetId": "$target_id", "appUrl": "http://127.0.0.1:$port", "downloadDir": "$EV/downloads"}
 JSON
+  # Console recorder: attached before the first page load so nothing is missed.
+  # (cd on its own line: backgrounding a `cd && cmd` list would keep the caller's stdout open.)
+  (
+    cd "$EV" || exit 1
+    RWA_VERIFY_BROWSER_STATE="$STATE/browser.json" nohup node "$SCRIPT_DIR/cdp.mjs" \
+      record-console "$EV/console.jsonl" </dev/null >"$STATE/console-recorder.log" 2>&1 &
+    printf '%s' "$!" >"$STATE/console.pid"
+  )
+  sleep 1
   cmd_browser open / >/dev/null || die "could not open the app in chrome"
+  # Ready means usable: on a fresh install vite optimizes deps on first load, so wait for React.
+  cmd_browser wait --role heading --name "Real World Asset" --timeout 120000 >/dev/null ||
+    die "app did not mount within 120s; see $EV/console.jsonl and $EV/server.log"
   {
     say "app: http://127.0.0.1:$port (vite pid $vite_pid, wrapper pid $wrapper_pid)"
     say "chrome: pid $chrome_pid, cdp $cdp_port, pinned tab $target_id"
@@ -229,7 +273,7 @@ cmd_doctor() {
   [ -d "$STATE" ] || { say "FAIL  run $RUN_ID has been cleaned up (evidence only); launch a new run"; return 1; }
   mode="$(read_state mode)"
   ok "run $RUN_ID ($mode) at $RUN_DIR"
-  say "INFO  head $(git -C "$REPO" rev-parse --short HEAD) on $(git -C "$REPO" rev-parse --abbrev-ref HEAD), $(git -C "$REPO" status --porcelain | wc -l | tr -d ' ') dirty paths"
+  say "INFO  head $(git -C "$REPO" rev-parse --short HEAD) on $(git -C "$REPO" rev-parse --abbrev-ref HEAD), $(git -C "$REPO" --no-optional-locks status --porcelain | wc -l | tr -d ' ') dirty paths"
 
   if install_mode_ok; then
     ok "registry install: pnpm-lock.yaml has 0 packed-packages, ui-components $(node -p "require('$APP_DIR/node_modules/@openzeppelin/ui-components/package.json').version")"
@@ -277,6 +321,9 @@ cmd_doctor() {
       ko "tab check failed (duplicate or missing pinned tab):"
       printf '%s\n' "$tabs" | sed 's/^/      /'
     fi
+    local rec
+    rec="$(read_state console.pid)"
+    if alive "$rec"; then ok "console recorder pid $rec -> evidence/console.jsonl"; else ko "console recorder is not running"; fi
     local mounted
     mounted="$(cmd_browser eval "document.querySelector('#root')?.childElementCount > 0 && location.origin" 2>/dev/null)"
     if [ "$mounted" = "\"http://127.0.0.1:$port\"" ]; then ok "app mounted in the pinned tab"; else ko "app not mounted in the pinned tab (got $mounted)"; fi
@@ -291,6 +338,17 @@ cmd_browser() {
   need_run
   [ -f "$STATE/browser.json" ] || die "no browser in run $RUN_ID (cli-only or cleaned up)"
   (cd "$EV" && RWA_VERIFY_BROWSER_STATE="$STATE/browser.json" node "$SCRIPT_DIR/cdp.mjs" "$@")
+}
+
+cmd_console() { # print recorded console entries; --errors keeps error/warning levels only
+  need_run
+  local f="$EV/console.jsonl"
+  [ -f "$f" ] || { say "no console entries recorded"; return 0; }
+  if [ "${1:-}" = "--errors" ]; then
+    grep -E '"level":"(error|warning|warn|assert)"' "$f" || say "no errors or warnings"
+  else
+    cat "$f"
+  fi
 }
 
 cmd_cli() {
@@ -394,11 +452,24 @@ cmd_cleanup() {
     note "stopped chrome pid $pid"
   fi
 
+  pid="$(read_state viewport.pid)"
+  if alive "$pid" && ps -o command= -p "$pid" | grep -qF "viewport-hold"; then
+    kill "$pid" 2>/dev/null
+    note "stopped viewport holder pid $pid"
+  fi
+  pid="$(read_state console.pid)"
+  if alive "$pid" && ps -o command= -p "$pid" | grep -qF "record-console"; then
+    kill "$pid" 2>/dev/null
+    note "stopped console recorder pid $pid"
+  fi
+
   # Dev server: stop the process tree launch started, deepest first.
   local wrapper port tree
   wrapper="$(read_state server-wrapper.pid)"
   port="$(read_state port)"
-  if alive "$wrapper"; then
+  # Only if the pid still runs our vite on our port: a recycled pid is never killed.
+  if alive "$wrapper" && [ -n "$port" ] && ps -o command= -p "$wrapper" | grep -q vite \
+    && ps -o command= -p "$wrapper" | grep -qF -- "--port $port"; then
     tree="$(descendants "$wrapper")"
     for pid in $tree $wrapper; do
       alive "$pid" || continue
@@ -408,6 +479,8 @@ cmd_cleanup() {
       alive "$pid" && kill -9 "$pid" 2>/dev/null
     done
     note "stopped dev server tree: $(printf '%s ' $tree)$wrapper"
+  elif alive "$wrapper"; then
+    note "WARNING: pid $wrapper is not this run's vite on port $port; left running"
   fi
   if [ -n "$port" ] && lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
     note "WARNING: something still listens on $port"
@@ -426,6 +499,7 @@ case "$cmd" in
   __serve) cmd_serve "$@" ;;
   doctor) cmd_doctor ;;
   browser) cmd_browser "$@" ;;
+  console) cmd_console "$@" ;;
   cli) cmd_cli "$@" ;;
   pty) cmd_pty "$@" ;;
   cleanup) cmd_cleanup ;;
