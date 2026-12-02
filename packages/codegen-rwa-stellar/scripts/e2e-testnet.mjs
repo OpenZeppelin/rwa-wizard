@@ -127,9 +127,10 @@ function parseArgs(argv) {
 }
 
 function runResult(command, args, options = {}) {
+  const env = { ...process.env, ...options.env };
   const result = spawnSync(command, args, {
     cwd: options.cwd,
-    env: { ...process.env, ...options.env },
+    env,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -139,6 +140,8 @@ function runResult(command, args, options = {}) {
     stdout: result.stdout ?? '',
     stderr: result.stderr ?? result.error?.message ?? '',
     status: result.status,
+    /** Masks the secret identities this command was given; use before printing its output. */
+    redact: (text) => redactChildOutput(text, args, env),
   };
 }
 
@@ -163,7 +166,8 @@ const IDENTITY_ENV_KEYS = [
 /**
  * Child processes (deploy.sh, stellar CLI) can print the identities they were
  * given, so mask every known secret identity value (from the merged env and from
- * identity flags in argv) in their captured output before it goes into an error.
+ * identity flags in argv) in their captured output before it is printed. Longest
+ * first, so a secret that contains another one is masked whole.
  */
 function redactChildOutput(text, args, env) {
   const candidates = [
@@ -176,7 +180,7 @@ function redactChildOutput(text, args, env) {
         .map((value) => value?.trim())
         .filter((value) => value && describeIdentity(value) !== value)
     ),
-  ];
+  ].sort((a, b) => b.length - a.length);
   return secrets.reduce(
     (output, secret) => output.split(secret).join(describeIdentity(secret)),
     text
@@ -186,12 +190,11 @@ function redactChildOutput(text, args, env) {
 function mustRunResult(command, args, options = {}) {
   const result = runResult(command, args, options);
   if (!result.ok) {
-    const env = { ...process.env, ...options.env };
     throw new Error(
       [
         `Command failed: ${command} ${redactCommandArgs(args).join(' ')}`,
-        redactChildOutput(result.stdout.trim(), args, env),
-        redactChildOutput(result.stderr.trim(), args, env),
+        result.redact(result.stdout.trim()),
+        result.redact(result.stderr.trim()),
       ]
         .filter(Boolean)
         .join('\n')
@@ -661,7 +664,7 @@ function firstMeaningfulLine(value) {
 }
 
 function summarizeFailure(result) {
-  const output = [result.stderr, result.stdout].filter(Boolean).join('\n');
+  const output = result.redact([result.stderr, result.stdout].filter(Boolean).join('\n'));
   const errorLine = output
     .split('\n')
     .map((line) => line.trim())
