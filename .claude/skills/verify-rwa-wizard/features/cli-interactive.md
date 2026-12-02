@@ -44,3 +44,4 @@ Prompt keys (clack): type text then `Enter`; confirms take `y` / `n` or `Enter` 
 - `Select predefined operator roles` accepts an empty selection. With no preset selected the next prompt is `Add operator roles?` instead of `Add additional custom roles?`.
 - `pty wait` matches anywhere in the last 300 lines, including answered prompts. Wait for the next prompt's text, not a word that already appeared.
 - Every session needs a new name; evidence dirs are never reused.
+- Not yet driven live: the custom RPC branch of `Deployment target type`, and `generate --zip` skipping the `Output format` prompt. Only the preset network and folder output are proven.

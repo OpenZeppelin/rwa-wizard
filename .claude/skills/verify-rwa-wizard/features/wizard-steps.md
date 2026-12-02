@@ -24,7 +24,7 @@ Preconditions:
 
 - `verify.sh launch` then `verify.sh doctor` is healthy; the pinned tab shows `heading "Asset Configuration"`.
 - Fresh run (empty profile), so no drafts exist.
-- `B="$V browser"` and `OWNER=GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN7`.
+- `OWNER=GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN7`.
 
 - **Asset gate.** `$V browser find --role button --name "Next"` shows it `disabled` on an empty form. Run `$V browser fill --role textbox --name "Token Name *" --value "Verify Token"` and `$V browser fill --role textbox --name "Token Symbol *" --value "VRFY"`. `Next` is enabled. Proof: `$V browser snapshot --out steps/01-asset.aria.txt`.
 - **Identity.** `$V browser click --role button --name "Next"`, then `$V browser wait --role heading --name "Identity Configuration"`. `$V browser click --role button --name "Select KYC"`; the button becomes `Deselect KYC` with `pressed`. `Next` is enabled without issuers.
@@ -42,3 +42,4 @@ Preconditions:
 - `fill` reads the value back. If it exits 3 on `Owner Address`, the field dropped keystrokes: retry with `--delay 80` and record it.
 - Never use `eval` to set field values: react-hook-form ignores DOM-set values and the step stays invalid.
 - `Cancel` has not been driven live yet. Source says it resets the session and navigates to the default wizard route; what happens to the autosaved draft is unproven, so check `Recent Assets` after it and record the result here.
+- Not yet driven live: the custom claim topic and trusted issuer address inputs on Identity, and the `Multi-Sig Owner` / `DAO Owner` cards on Roles. Only preset `KYC` and `Single Owner` are proven.

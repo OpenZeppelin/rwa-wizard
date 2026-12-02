@@ -37,3 +37,4 @@ Preconditions:
 - Downloads finish after the click returns. Always `wait-download`; never assume the file is there.
 - The CLI's ZIP (`rwa-wizard generate --zip`) for the same config should hold the same file set; comparing the two is a good cross-surface check after codegen changes. File counts differ by config (21 for `stellar-basic.json`, 24 with a supply-limit module).
 - `Export Configuration` on the Review footer is a different feature (config JSON, not the project); it has not been driven live yet.
+- Not yet driven live: `gen-progress` (the recipe waits for `Project ready` and never asserts the progress labels, which pass in under a second) and `gen-identity-scaffold` (the checkbox and its extra scripts).
