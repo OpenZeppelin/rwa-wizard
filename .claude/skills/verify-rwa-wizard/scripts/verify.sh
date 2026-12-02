@@ -232,8 +232,7 @@ cmd_launch() {
     waited=$((waited + 1))
   done
   local target_id
-  target_id="$(curl -fsS "http://127.0.0.1:$cdp_port/json/list" | node -e \
-    "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const p=JSON.parse(s).filter(t=>t.type==='page');console.log(p[0]?p[0].id:'')})")"
+  target_id="$(node "$SCRIPT_DIR/cdp.mjs" first-page-target "$cdp_port")"
   [ -n "$target_id" ] || die "chrome has no page target"
   cat >"$STATE/browser.json" <<JSON
 {"cdpPort": $cdp_port, "targetId": "$target_id", "appUrl": "http://127.0.0.1:$port", "downloadDir": "$EV/downloads"}

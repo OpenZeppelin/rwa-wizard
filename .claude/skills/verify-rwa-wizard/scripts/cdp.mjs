@@ -24,6 +24,8 @@
 //   record-console FILE                    (launch only) log console/exceptions/browser log as JSON lines
 //   downloads                              list files Chrome wrote to <run>/evidence/downloads
 //   wait-download FILE [--timeout MS]      wait until FILE is fully written to the download dir
+//   first-page-target CDP_PORT             (launch only, before browser.json exists) print the
+//                                          id of Chrome's first page target on 127.0.0.1
 import { execFileSync, spawn } from 'node:child_process';
 import {
   appendFileSync,
@@ -35,6 +37,19 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
+
+if (process.argv[2] === 'first-page-target') {
+  // Launch uses this to pin the tab; the fetch stays in node so no shell pipes HTTP output
+  // into an interpreter.
+  const port = Number(process.argv[3]);
+  if (!Number.isInteger(port) || port <= 0) fail('usage: cdp.mjs first-page-target CDP_PORT');
+  const res = await fetch(`http://127.0.0.1:${port}/json/list`);
+  if (!res.ok) fail(`CDP /json/list returned ${res.status}`);
+  const page = (await res.json()).find((t) => t.type === 'page');
+  if (!page) fail('chrome has no page target');
+  console.log(page.id);
+  process.exit(0);
+}
 
 const STATE_FILE = process.env.RWA_VERIFY_BROWSER_STATE;
 if (!STATE_FILE) fail('RWA_VERIFY_BROWSER_STATE is not set; run through `verify.sh browser ...`');
