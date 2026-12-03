@@ -84,8 +84,15 @@ export const wizardStore = {
   setActiveNetworkId(id: string | null): void {
     setState({ activeNetworkId: id });
   },
+  /**
+   * Clears the draft session (sidebar "Create", Cancel, deleting the active
+   * draft). Keeps `activeNetworkId`: it belongs to the `/wizard/:networkId`
+   * route, which those actions do not leave, and `WizardPage` sets it only when
+   * the route or preset network changes and clears it on unmount. Clearing it
+   * here left explorer links, alias scoping and analytics without a network.
+   */
   reset(): void {
-    replaceState({ ...initialState });
+    replaceState({ ...initialState, activeNetworkId: state.activeNetworkId });
   },
   setSavingDraftId(id: string | null): void {
     setState({ savingDraftId: id });

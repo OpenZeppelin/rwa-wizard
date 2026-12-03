@@ -104,6 +104,8 @@ describe('AppSidebar analytics', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     wizardStore.reset();
+    // `reset()` keeps the route-owned network; clear it as `WizardPage` would on unmount.
+    wizardStore.setActiveNetworkId(null);
   });
 
   it('fires target_selected once with the destination network', () => {

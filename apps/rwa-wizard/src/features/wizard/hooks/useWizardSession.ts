@@ -75,16 +75,27 @@ export function useWizardSession(options: UseWizardSessionOptions = {}): WizardS
 
   const [resetKey, setResetKey] = useState(0);
 
+  // The draft id the effect below last synced, so it can tell "left a draft"
+  // apart from "mounted with none".
+  const syncedDraftIdRef = useRef<string | null>(activeDraftId);
+
   // Load the draft record when activeDraftId changes; clear form state when
   // id is cleared (e.g. delete). `isActive` guards against races when the
   // user switches drafts while a prior `get` is still pending.
   useEffect(() => {
     let isActive = true;
+    const previousId = syncedDraftIdRef.current;
+    syncedDraftIdRef.current = activeDraftId;
 
     async function syncDraftFromStorage() {
       const id = activeDraftId;
       if (!id) {
         draftState.resetConfig();
+        // Leaving a draft for an empty form (sidebar "Create", draft deleted)
+        // must remount the layout too: the stepper keeps its furthest-visited
+        // step in internal state, so without this the rail keeps the old
+        // draft's visited and invalid steps.
+        if (previousId) setResetKey((k) => k + 1);
         return;
       }
       if (locallyCreatedIdsRef.current.has(id)) {
@@ -190,6 +201,8 @@ export function useWizardSession(options: UseWizardSessionOptions = {}): WizardS
   }, [isSaving, activeDraftId]);
 
   const resetSession = useCallback(() => {
+    // This bump is the remount; stop the draft-id effect adding a second one.
+    syncedDraftIdRef.current = null;
     wizardStore.reset();
     draftState.resetConfig();
     setResetKey((k) => k + 1);
