@@ -1,17 +1,10 @@
 # Release workflow for RWA Wizard
 # =====================================
-# This workflow stages packages to the public npm registry using Changesets
-# with npm OIDC trusted publishing (no NPM_TOKEN required) and
-# `npm stage publish` (https://docs.npmjs.com/staged-publishing).
-#
-# Prerequisites on each package on npmjs.org:
-#   1. Settings → Trusted Publishers → this repository + workflow `publish.yml`
-#   2. Trusted publisher allowed actions include `npm stage publish`
-#      (stage-only is preferred; direct `npm publish` may be disabled org-wide)
-#
-# After CI succeeds, an npm maintainer of the package (write access, 2FA enabled)
-# must approve each staged version: npmjs.com Staged Packages tab, or
-# `npm stage list <pkg>` to find the stage id, then `npm stage approve <stage-id>`.
+# This workflow handles publishing to the public npm registry using Changesets
+# with npm OIDC trusted publishing (no NPM_TOKEN required).
+# Trusted publishing prerequisite: each package on npmjs.org must have this
+# repository + workflow added under Settings → Trusted Publishers. Without
+# that configuration the publish step fails with an auth error.
 
 name: Release
 
@@ -22,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       reason:
-        description: 'Why this release run is being triggered (e.g. retry after trusted publisher / stage-publish setup)'
+        description: 'Why this release run is being triggered (e.g. retry after trusted publisher setup)'
         required: false
         type: string
 
@@ -131,18 +124,11 @@ jobs:
           # Make Husky files non-executable (GitHub API doesn't support executable files)
           chmod -x .husky/commit-msg .husky/pre-commit .husky/pre-push 2>/dev/null || true
 
-          # Find and make any other executable files non-executable (except in .husky/).
-          # Keep scripts/changesets/ executable: `pnpm release:stage` puts the
-          # wrap-staged pnpm shim first on PATH, and a non-executable shim is skipped
-          # by PATH lookup, so Changesets would run the real `pnpm publish` instead of
-          # `npm stage publish`. The shim is committed as 100755 and never changes in a
-          # release, so it never appears in a release commit.
-          find . -type f -executable ! -path "./.husky/*" ! -path "./node_modules/*" ! -path "./.git/*" ! -path "./scripts/changesets/*" -exec chmod -x {} \; 2>/dev/null || true
+          # Find and make any other executable files non-executable (except in .husky/)
+          find . -type f -executable ! -path "./.husky/*" ! -path "./node_modules/*" ! -path "./.git/*" -exec chmod -x {} \; 2>/dev/null || true
 
-      # `npm stage publish` requires npm >= 11.15.0. The npm that ships with Node is
-      # used as is: pinning the exact Node release pins its bundled npm (Node 24.22.3
-      # bundles npm 11.19.1), so there is no separate npm install to pin by hash.
-      # Bump node-version deliberately; the next step fails if npm is too old.
+      # Trusted publishing (OIDC) needs npm >= 11.5.1. Pinning the exact Node release
+      # pins its bundled npm (Node 24.22.3 bundles npm 11.19.1), which pnpm publish runs.
       - name: Configure npm trusted publishing
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -150,19 +136,7 @@ jobs:
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
-      - name: Check npm for staged publishing
-        run: |
-          npm_version="$(npm --version)"
-          echo "node $(node --version), npm ${npm_version} at $(command -v npm)"
-          node -e '
-            const [maj, min] = process.argv[1].split(".").map(Number);
-            // Fail closed: non-numeric output gives NaN, which must not pass.
-            if (!(maj > 11 || (maj === 11 && min >= 15))) {
-              console.error("npm \"" + process.argv[1] + "\" is not 11.15.0 or newer, which npm stage publish needs");
-              process.exit(1);
-            }' "${npm_version}"
-
-      - name: Create Release Pull Request or stage packages on npm
+      - name: Create Release Pull Request or Publish to npm
         id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
@@ -170,33 +144,20 @@ jobs:
           # the step env. It passes this token as GITHUB_TOKEN to `changeset version`
           # (changelog-github reads it there) and to the publish script.
           github-token: ${{ steps.gh-app-token.outputs.token }}
-          # PATH shim rewrites Changesets' `pnpm publish` → `npm stage publish`.
-          # Packages land in the npm stage queue until a maintainer approves with 2FA.
-          publish-script: pnpm release:stage
+          publish-script: pnpm changeset publish
           # Push release commits and tags through the GitHub API (v2 default), so they
           # are signed and attributed to the GitHub App. Replaces v1's commitMode: github-api.
           push-with-git-cli: false
           # Use conventional commit format to satisfy commitlint
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
-          # Tag each staged package and create its GitHub release (v1 createGithubReleases).
+          # Tag each published package and create its GitHub release (v1 createGithubReleases).
           create-github-releases: true
         env:
           NPM_CONFIG_PROVENANCE: true
           TARBALL: ${{ needs.provenance.outputs.package-name }}
           NPM_CONFIG_ACCESS: public
           SKIP_PUBLISH_BUILD: true
-          # The wrap-staged shim appends one line per staged package here.
-          WRAP_STAGED_LOG: ${{ runner.temp }}/wrap-staged.log
-
-      - name: Show packages staged through wrap-staged
-        if: always()
-        run: |
-          if [ -s "${{ runner.temp }}/wrap-staged.log" ]; then
-            cat "${{ runner.temp }}/wrap-staged.log"
-          else
-            echo "wrap-staged: no packages staged in this run"
-          fi
 
       - name: Extract version from package.json
         id: extract_version
