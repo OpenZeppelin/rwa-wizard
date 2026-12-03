@@ -106,6 +106,11 @@ COPY ./docker/tools/serve/serve.json /opt/serve/serve.json
 # Copy the built application from the base stage
 COPY --from=base /app/apps/rwa-wizard/dist ./dist
 
+# serve.json's no-store for 404s works only through dist/404.html (from
+# apps/rwa-wizard/public). Without it, a 404 for a missing /assets/*.js takes the
+# year-long immutable header of the /assets/** rule, and a CDN could cache it.
+RUN test -f dist/404.html || { echo "ERROR: dist/404.html is missing; serve.json needs it so 404s get Cache-Control: no-store instead of the /assets/** immutable header (see docker/tools/serve/serve.json)." >&2; exit 1; }
+
 # Expose the port the app will run on
 EXPOSE 3000
 
