@@ -97,11 +97,22 @@ COPY ./docker/tools/serve/package.json ./docker/tools/serve/package-lock.json /o
 RUN npm ci --prefix /opt/serve --omit=dev --ignore-scripts --no-audit --no-fund
 ENV PATH=/opt/serve/node_modules/.bin:$PATH
 
+# serve.json replaces `serve -s`: only paths without a dot (app routes) fall back to
+# index.html; a missing file such as /assets/old-hash.js returns 404 instead of HTML,
+# so a rolling deploy cannot get index.html cached as a script. It also sets
+# Cache-Control: no-cache for index.html and public files, immutable for /assets/*.
+COPY ./docker/tools/serve/serve.json /opt/serve/serve.json
+
 # Copy the built application from the base stage
 COPY --from=base /app/apps/rwa-wizard/dist ./dist
+
+# serve.json's no-store for 404s works only through dist/404.html (from
+# apps/rwa-wizard/public). Without it, a 404 for a missing /assets/*.js takes the
+# year-long immutable header of the /assets/** rule, and a CDN could cache it.
+RUN test -f dist/404.html || { echo "ERROR: dist/404.html is missing; serve.json needs it so 404s get Cache-Control: no-store instead of the /assets/** immutable header (see docker/tools/serve/serve.json)." >&2; exit 1; }
 
 # Expose the port the app will run on
 EXPOSE 3000
 
 # Start the server to serve the static files from the 'dist' folder
-CMD ["serve", "-s", "dist", "-l", "3000"]
+CMD ["serve", "--config", "/opt/serve/serve.json", "-l", "3000", "dist"]
