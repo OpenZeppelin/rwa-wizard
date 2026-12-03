@@ -26,7 +26,6 @@ This will prompt you to:
 When a PR with a changeset is merged to main:
 
 1. The changesets bot will create a "Version Packages" PR
-2. When that PR is merged, CI **stages** the packages on npm (OIDC + `npm stage publish`) with SLSA provenance
-3. An npm maintainer of the package (write access, 2FA enabled) **approves** each staged version before it goes live: npmjs.com → Staged Packages, or `npm stage list <pkg>` to find the stage id, then `npm stage approve <stage-id>` (see https://docs.npmjs.com/cli/v12/commands/npm-stage)
+2. When that PR is merged, CI publishes the packages to npm with SLSA provenance
 
-Staging uses **npm OIDC trusted publishing** from `.github/workflows/publish.yml` (no `NPM_TOKEN` secret). Each package on npmjs.org must list this repository and workflow `publish.yml` under **Settings → Trusted Publishers**, with **`npm stage publish` allowed** (stage-only is preferred when the org disables direct publish).
+Publishing uses **npm OIDC trusted publishing** from `.github/workflows/publish.yml` (no `NPM_TOKEN` secret). Each package on npmjs.org must list this repository and workflow `publish.yml` under **Settings → Trusted Publishers**.
