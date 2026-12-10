@@ -71,3 +71,6 @@ overrides:
   'cross-spawn@7': '^7.1.0'
   # GHSA-3924-r96c-gp9w: minimatch 11.0.6-11.0.9 (via typescript-eslint) is fixed in 11.0.10.
   'minimatch@11': '^11.0.10'
+  # GHSA-9j36-46c5-8qff, GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4: css-what < 8.1.0 (via
+  # @vanilla-extract/css, which asks for ^6) has no patched 6.x or 7.x; 8.1.0 is the fix.
+  '@vanilla-extract/css>css-what': 8.1.0
