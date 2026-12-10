@@ -1,5 +1,19 @@
 # @openzeppelin/rwa-wizard-cli
 
+## 0.2.0
+
+### Minor Changes
+
+- [#93](https://github.com/OpenZeppelin/rwa-wizard/pull/93) [`c1ac9ac`](https://github.com/OpenZeppelin/rwa-wizard/commit/c1ac9acf9380d596de346705026300a63b3102cc) Thanks [@pasevin](https://github.com/pasevin)! - Requires Node.js 22.13 or later (`engines.node` was `>=20.0.0`). The package loads
+  `@stellar/stellar-sdk` 16 through `@openzeppelin/adapter-stellar` 7. SDK 16 declares Node.js 22 or
+  later, so Node.js 20 is unsupported; this raises the declared floor to match. Exports, types, CLI
+  commands and generated files are unchanged.
+
+### Patch Changes
+
+- Updated dependencies [[`c1ac9ac`](https://github.com/OpenZeppelin/rwa-wizard/commit/c1ac9acf9380d596de346705026300a63b3102cc), [`c1ac9ac`](https://github.com/OpenZeppelin/rwa-wizard/commit/c1ac9acf9380d596de346705026300a63b3102cc), [`c1ac9ac`](https://github.com/OpenZeppelin/rwa-wizard/commit/c1ac9acf9380d596de346705026300a63b3102cc)]:
+  - @openzeppelin/codegen-rwa-stellar@0.3.0
+
 ## 0.1.4
 
 ### Patch Changes
