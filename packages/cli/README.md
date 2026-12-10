@@ -16,7 +16,7 @@ Or run directly with `npx`:
 npx @openzeppelin/rwa-wizard-cli generate
 ```
 
-**Requires Node.js >= 20.0.0.**
+**Requires Node.js >= 22.13.0.**
 
 ## Quick Start
 
