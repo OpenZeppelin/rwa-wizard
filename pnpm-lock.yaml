@@ -184,8 +184,8 @@ importers:
         specifier: ^12.9.0
         version: 12.9.0(react@19.2.7)
       '@openzeppelin/adapter-evm':
-        specifier: '>=5.0.0-0 <6.0.0'
-        version: 5.0.0(bfad44d15050a1ad7ec0d63f0a2f5817)
+        specifier: '>=6.1.1-0 <7.0.0'
+        version: 6.1.1(bfad44d15050a1ad7ec0d63f0a2f5817)
       '@openzeppelin/adapter-stellar':
         specifier: '>=4.0.1-0 <5.0.0'
         version: 4.0.1(@openzeppelin/ui-components@3.14.0(@babel/runtime@7.29.7)(@pierre/trees@1.0.0-beta.6(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(tailwindcss@4.3.5)(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.3)(@stellar/stellar-base@14.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.2.7(react@19.2.7))(react-hook-form@7.79.0(react@19.2.7))(react@19.2.7)(typescript@5.9.3)(utf-8-validate@5.0.10)
@@ -1260,13 +1260,13 @@ packages:
     resolution: {integrity: sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==}
     engines: {node: '>=12.4.0'}
 
-  '@openzeppelin/adapter-evm@5.0.0':
-    resolution: {integrity: sha512-/78k0Ev4MoEYgZHGAelxtaKOgEAwCOoLNXu8L02k+zGowPC2yDIm6dHJWRgeJHJGTdcCxbmg+jGZPaEtIWM21g==}
+  '@openzeppelin/adapter-evm@6.1.1':
+    resolution: {integrity: sha512-sgkRdwk4p1d6OKJCqJFGA+xjMVKqVF3jXzDwYlD4UotNamvLXo8FBq99D74BNhgfEJH2e/8U8Qt6exsEXwKprQ==}
     peerDependencies:
-      '@openzeppelin/ui-components': ^2.0.0
-      '@openzeppelin/ui-react': ^2.0.1
-      '@openzeppelin/ui-types': ^3.5.0
-      '@openzeppelin/ui-utils': ^2.0.0
+      '@openzeppelin/ui-components': ^3.9.0
+      '@openzeppelin/ui-react': ^3.3.2
+      '@openzeppelin/ui-types': ^3.5.2
+      '@openzeppelin/ui-utils': ^4.0.1
       '@rainbow-me/rainbowkit': ^2.2.8
       '@tanstack/react-query': ^5.74.7
       react: ^19.0.0
@@ -5763,14 +5763,6 @@ packages:
   preact@10.24.2:
     resolution: {integrity: sha512-1cSoF0aCC8uaARATfrlz4VCBqE8LwZwRfLgkxJOQwAlQt6ayTmi0D9OF7nXid1POI5SZidFuG9CnlXbDfLqY/Q==}
 
-  preact@10.29.7:
-    resolution: {integrity: sha512-DCHYrK/B10yUD3ZjLfhZ3WIE/9Vf9VFUODcRE2dRomTYDpJk6z6L9wecSfhfE6M9ZTHUdyQkoC46arIDhEV84Q==}
-    peerDependencies:
-      preact-render-to-string: '>=5'
-    peerDependenciesMeta:
-      preact-render-to-string:
-        optional: true
-
   preact@10.29.8:
     resolution: {integrity: sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==}
     peerDependencies:
@@ -7381,7 +7373,7 @@ snapshots:
       '@noble/hashes': 1.8.0
       clsx: 1.2.1
       eventemitter3: 5.0.4
-      preact: 10.29.7(preact-render-to-string@6.6.5(preact@11.0.0-beta.0))
+      preact: 10.29.8(preact-render-to-string@6.6.5(preact@11.0.0-beta.0))
     transitivePeerDependencies:
       - preact-render-to-string
 
@@ -8207,7 +8199,7 @@ snapshots:
 
   '@nolyfill/is-core-module@1.0.39': {}
 
-  '@openzeppelin/adapter-evm@5.0.0(bfad44d15050a1ad7ec0d63f0a2f5817)':
+  '@openzeppelin/adapter-evm@6.1.1(bfad44d15050a1ad7ec0d63f0a2f5817)':
     dependencies:
       '@openzeppelin/relayer-sdk': 1.9.0
       '@openzeppelin/ui-components': 3.14.0(@babel/runtime@7.29.7)(@pierre/trees@1.0.0-beta.6(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(tailwindcss@4.3.5)(typescript@5.9.3)
@@ -13095,10 +13087,6 @@ snapshots:
       preact: 11.0.0-beta.0
 
   preact@10.24.2: {}
-
-  preact@10.29.7(preact-render-to-string@6.6.5(preact@11.0.0-beta.0)):
-    optionalDependencies:
-      preact-render-to-string: 6.6.5(preact@11.0.0-beta.0)
 
   preact@10.29.8(preact-render-to-string@6.6.5(preact@11.0.0-beta.0)):
     optionalDependencies:
