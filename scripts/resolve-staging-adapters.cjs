@@ -19,7 +19,7 @@ const ADAPTER_TARGET_FILTERS = {
   '@openzeppelin/adapter-evm': ['@openzeppelin/rwa-wizard-app'],
   '@openzeppelin/adapter-stellar': ['@openzeppelin/rwa-wizard-app', '@openzeppelin/codegen-rwa-stellar'],
   // Not an adapter, but it loads the adapters' Vite fragments: an adapter rc can need a matching
-  // adapters-vite rc (adapters-vite 16 peers on adapter-stellar ^7.0.0).
+  // adapters-vite rc (adapters-vite 17 peers on adapter-stellar ^7.1.0).
   '@openzeppelin/adapters-vite': ['@openzeppelin/rwa-wizard-app'],
 };
 
