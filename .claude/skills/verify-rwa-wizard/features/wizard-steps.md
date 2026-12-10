@@ -4,7 +4,7 @@ The wizard at `/wizard/<network>` walks a user through five steps (Asset, Identi
 
 ## Sub-features
 
-- `steps-nav` the `Wizard steps` navigation shows `1 Asset` … `5 Review`; later steps stay disabled until reached, visited steps become clickable.
+- `steps-nav` the `Wizard steps` navigation shows `Step 1: Asset` … `Step 5: Review`; later steps stay disabled until reached, visited steps become clickable.
 - `steps-asset` token name, symbol, decimals (default `7`), optional initial supply, locked administrative controls (Burnable, Mintable, Pausable shown `Enabled`), Document Management checkbox.
 - `steps-identity` claim-based verification, preset claim topics (`KYC id:1`, `AML id:2`, `Accreditation id:3`, `Tax Residency id:4`), custom topic, trusted issuer address, identity controls.
 - `steps-compliance` module checkboxes grouped `Supply & balance`, `Jurisdiction`, `Access & velocity`; a checked module reveals its config fields.
@@ -31,12 +31,12 @@ Preconditions:
 - **Compliance.** `$V browser click --role button --name "Next"`, wait `heading "Compliance Modules"`. `$V browser click --role checkbox --name "Supply Limit" --contains` checks it and reveals `textbox "Supply Limit *"`. Run `$V browser fill --role textbox --name "Supply Limit *" --value 1000000`.
 - **Roles.** `$V browser click --role button --name "Next"`, wait `heading "Roles & Access Control"`. `Next` is disabled until an owner is set. Run `$V browser fill --role textbox --name "Owner Address" --value "$OWNER"`; `Next` is enabled.
 - **Review.** `$V browser click --role button --name "Next"`, wait `heading "Review & Generate"`. The tables show `Token Name` `Verify Token`, `Token Symbol` `VRFY`, `Decimals` `7`, `Claim Topics` `KYC`, a `Supply Limit` entry under `Compliance Configuration`, `Ownership Model` `Single Owner`, `Owner Address` = `$OWNER`. `Generate Project` is disabled until `$V browser click --role checkbox --name "I will use a Stellar CLI identity" --contains`.
-- **Step navigation.** `$V browser click --role button --name "Asset"` (visited steps lose their number in the name) returns to `heading "Asset Configuration"` with the values kept: `$V browser value --role textbox --name "Token Symbol *"` prints `VRFY`.
+- **Step navigation.** `$V browser click --role button --name "Step 1: Asset, completed"` returns to `heading "Asset Configuration"` with the values kept: `$V browser value --role textbox --name "Token Symbol *"` prints `VRFY`.
 - **Proof.** `$V browser snapshot --out steps/05-review.aria.txt` and `$V browser screenshot --out steps/05-review.png --full`. Persistence is proven in [drafts.md](drafts.md).
 
 ## Gotchas
 
-- Step buttons are named `"<n> <Step>"` until visited, then just `"<Step>"` (`"2 Identity"` becomes `"Identity"`). The current step keeps its number.
+- Step buttons are named `"Step <n>: <Step>"` plus the state: `"Step 2: Identity, upcoming"` (disabled) before it is reached, `"Step 2: Identity"` while current, `"Step 2: Identity, completed"` once left. Going back to an earlier step names the steps already reached beyond it `, visited` (after the Step navigation recipe, Review is `"Step 5: Review, visited"`); the kit can also emit `, invalid` and `, skipped`. Names come from the kit's `WizardStepper` (ui-components 3.14 and later).
 - Identity controls default to all four enabled in the web app (`Address Freezing Partial Token Freezing Recovery Forced Transfers` on Review); the CLI defaults only address freezing to Yes.
 - The ten operator-role address inputs all share the name `G... or C... address`; address them with `--nth` in the order the roles are listed, and treat the missing distinct labels as a known accessibility gap, not a driver failure.
 - `fill` reads the value back. If it exits 3 on `Owner Address`, the field dropped keystrokes: retry with `--delay 80` and record it.

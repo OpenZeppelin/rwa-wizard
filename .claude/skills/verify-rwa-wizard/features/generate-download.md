@@ -13,7 +13,7 @@ From the Review step, `Generate Project` validates the configuration, generates 
 
 ## How to get to it (user POV)
 
-- Walk the wizard to `5 Review` and choose `Generate Project`.
+- Walk the wizard to the Review step (`Step 5: Review`) and choose `Generate Project`.
 
 ## Driving it with verify.sh browser
 
