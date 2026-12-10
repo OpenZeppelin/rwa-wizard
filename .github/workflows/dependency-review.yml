@@ -30,6 +30,7 @@ jobs:
           allow-dependencies-licenses: >-
             pkg:npm/@openzeppelin/adapter-evm,
             pkg:npm/@openzeppelin/adapter-stellar,
+            pkg:npm/@openzeppelin/adapters-vite,
             pkg:npm/@openzeppelin/relayer-sdk,
             pkg:npm/@openzeppelin/ui-components,
             pkg:npm/@openzeppelin/ui-dev-cli,
