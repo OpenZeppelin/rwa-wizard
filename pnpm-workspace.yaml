@@ -6,6 +6,14 @@ packages:
   # Exclude any node_modules directories
   - '!**/node_modules/**'
 
+# Supply-chain gate: only resolve versions published at least 7 days ago
+# (10080 minutes), as in ui-builder and role-manager. Our own @openzeppelin
+# packages are published and verified by us, so they are exempt; everything
+# else keeps the 7-day gate.
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - '@openzeppelin/*'
+
 # Security overrides: pin patched versions of transitive dependencies.
 # They live here, not in package.json, because pnpm 11 ignores package.json
 # "pnpm.overrides".
