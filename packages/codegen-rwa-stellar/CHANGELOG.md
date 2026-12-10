@@ -1,5 +1,25 @@
 # @openzeppelin/codegen-rwa-stellar
 
+## 0.3.0
+
+### Minor Changes
+
+- [#93](https://github.com/OpenZeppelin/rwa-wizard/pull/93) [`c1ac9ac`](https://github.com/OpenZeppelin/rwa-wizard/commit/c1ac9acf9380d596de346705026300a63b3102cc) Thanks [@pasevin](https://github.com/pasevin)! - Requires Node.js 22.13 or later (`engines.node` was `>=20.0.0`). The package loads
+  `@stellar/stellar-sdk` 16 through `@openzeppelin/adapter-stellar` 7. SDK 16 declares Node.js 22 or
+  later, so Node.js 20 is unsupported; this raises the declared floor to match. Exports, types, CLI
+  commands and generated files are unchanged.
+
+### Patch Changes
+
+- [#93](https://github.com/OpenZeppelin/rwa-wizard/pull/93) [`c1ac9ac`](https://github.com/OpenZeppelin/rwa-wizard/commit/c1ac9acf9380d596de346705026300a63b3102cc) Thanks [@pasevin](https://github.com/pasevin)! - Moves `@openzeppelin/adapter-stellar` from `^4.0.1` to `^7.1.0`. The package still uses only the
+  adapter's network configs and explorer links; its exports, types and generated files are unchanged.
+  adapter-stellar 7 depends on `@stellar/stellar-sdk` 16, which declares Node.js 22 or later, so
+  Node.js 20 is unsupported.
+
+- [#93](https://github.com/OpenZeppelin/rwa-wizard/pull/93) [`c1ac9ac`](https://github.com/OpenZeppelin/rwa-wizard/commit/c1ac9acf9380d596de346705026300a63b3102cc) Thanks [@pasevin](https://github.com/pasevin)! - Raise `@openzeppelin/ui-types` from `^3.5.2` to `^3.7.0`, the version the rest of UIKit now
+  depends on, so an app installs one copy of it. The package uses only its `StellarNetworkConfig`
+  type, which is unchanged.
+
 ## 0.2.1
 
 ### Patch Changes
