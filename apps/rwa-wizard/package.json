@@ -34,7 +34,7 @@
     "@openzeppelin/ui-storage": "^1.2.5",
     "@openzeppelin/ui-styles": "^1.2.1",
     "@openzeppelin/ui-types": "^3.7.0",
-    "@openzeppelin/ui-utils": "^4.0.3",
+    "@openzeppelin/ui-utils": "^4.0.4",
     "@pierre/trees": "1.0.0-beta.6",
     "lucide-react": "^0.555.0",
     "react": "^19.3.1",
