@@ -193,8 +193,8 @@ importers:
         specifier: '>=6.1.1-0 <7.0.0'
         version: 6.1.1(e7411dab9db920f6ace22aa47d7430e5)
       '@openzeppelin/adapter-stellar':
-        specifier: '>=7.1.0-0 <8.0.0'
-        version: 7.1.0(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
+        specifier: '>=7.1.1-0 <8.0.0'
+        version: 7.1.1(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
       '@openzeppelin/codegen-core':
         specifier: workspace:*
         version: link:../../packages/codegen-core
@@ -252,7 +252,7 @@ importers:
     devDependencies:
       '@openzeppelin/adapters-vite':
         specifier: '>=17.0.0-0 <18.0.0'
-        version: 17.0.0(@openzeppelin/adapter-evm@6.1.1(e7411dab9db920f6ace22aa47d7430e5))(@openzeppelin/adapter-stellar@7.1.0(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10))(vite@7.3.8(@types/node@25.0.8)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
+        version: 17.0.0(@openzeppelin/adapter-evm@6.1.1(e7411dab9db920f6ace22aa47d7430e5))(@openzeppelin/adapter-stellar@7.1.1(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10))(vite@7.3.8(@types/node@25.0.8)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@7.3.8(@types/node@25.0.8)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
@@ -322,7 +322,7 @@ importers:
     dependencies:
       '@openzeppelin/adapter-stellar':
         specifier: '>=7.1.0-0 <8.0.0'
-        version: 7.1.0(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@3.4.19(yaml@2.9.1))(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
+        version: 7.1.1(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@3.4.19(yaml@2.9.1))(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
       '@openzeppelin/codegen-core':
         specifier: workspace:*
         version: link:../codegen-core
@@ -1305,8 +1305,8 @@ packages:
       viem: ^2.35.0
       wagmi: ^2.15.0
 
-  '@openzeppelin/adapter-stellar@7.1.0':
-    resolution: {integrity: sha512-0456zdz0SYvxN7F0R3Uva3vdBEDzgu699rOhArsecqIRfLoUyVeIIpwni+bKBaGGnnF8WGC68XnCPa9ZgSZtRQ==}
+  '@openzeppelin/adapter-stellar@7.1.1':
+    resolution: {integrity: sha512-gV4e2Rqpitpy+FHVHK/UQFfjne8dwhIZgiTGIA0CtGnxvqf0GbA1y/oozzWji9pB9fxHhHAIKsGg54BLJngVXA==}
     peerDependencies:
       '@openzeppelin/ui-components': ^3.9.0
       '@openzeppelin/ui-types': ^3.5.2
@@ -8141,7 +8141,7 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@openzeppelin/adapter-stellar@7.1.0(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@3.4.19(yaml@2.9.1))(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)':
+  '@openzeppelin/adapter-stellar@7.1.1(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@3.4.19(yaml@2.9.1))(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)':
     dependencies:
       '@creit.tech/stellar-wallets-kit': 1.9.5(@stellar/stellar-base@14.1.0)(bufferutil@4.1.0)(near-api-js@5.1.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
       '@openzeppelin/relayer-sdk': 1.9.0
@@ -8167,7 +8167,7 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@openzeppelin/adapter-stellar@7.1.0(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)':
+  '@openzeppelin/adapter-stellar@7.1.1(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)':
     dependencies:
       '@creit.tech/stellar-wallets-kit': 1.9.5(@stellar/stellar-base@14.1.0)(bufferutil@4.1.0)(near-api-js@5.1.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
       '@openzeppelin/relayer-sdk': 1.9.0
@@ -8193,12 +8193,12 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@openzeppelin/adapters-vite@17.0.0(@openzeppelin/adapter-evm@6.1.1(e7411dab9db920f6ace22aa47d7430e5))(@openzeppelin/adapter-stellar@7.1.0(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10))(vite@7.3.8(@types/node@25.0.8)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))':
+  '@openzeppelin/adapters-vite@17.0.0(@openzeppelin/adapter-evm@6.1.1(e7411dab9db920f6ace22aa47d7430e5))(@openzeppelin/adapter-stellar@7.1.1(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10))(vite@7.3.8(@types/node@25.0.8)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))':
     dependencies:
       vite: 7.3.8(@types/node@25.0.8)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)
     optionalDependencies:
       '@openzeppelin/adapter-evm': 6.1.1(e7411dab9db920f6ace22aa47d7430e5)
-      '@openzeppelin/adapter-stellar': 7.1.0(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
+      '@openzeppelin/adapter-stellar': 7.1.1(@openzeppelin/ui-components@3.15.1(@babel/runtime@7.29.17)(@pierre/trees@1.0.0-beta.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@5.9.3))(@openzeppelin/ui-types@3.7.0)(@openzeppelin/ui-utils@4.0.4)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
 
   '@openzeppelin/relayer-sdk@1.9.0':
     dependencies:
