@@ -52,11 +52,11 @@ jobs:
       attestations: write
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: gh-app-token
         with:
           app-id: ${{ vars.GH_APP_ID }}
@@ -93,14 +93,14 @@ jobs:
           path: ${{ needs.provenance.outputs.package-name }}
 
       - name: Download tarball
-        uses: slsa-framework/slsa-github-generator/.github/actions/secure-download-artifact@bb91a05077afa6601a3d7538c4cbbdbf0abe7ed9 # main
+        uses: slsa-framework/slsa-github-generator/.github/actions/secure-download-artifact@0e6b7f6378de8afbc8b31f7f6f820efc6d186552 # main
         with:
           name: ${{ needs.provenance.outputs.package-download-name }}
           path: "${{ steps.temp-dir.outputs.path }}/${{ needs.provenance.outputs.package-name }}"
           sha256: ${{ needs.provenance.outputs.package-download-sha256 }}
 
       - name: Download provenance
-        uses: slsa-framework/slsa-github-generator/actions/nodejs/secure-attestations-download@bb91a05077afa6601a3d7538c4cbbdbf0abe7ed9 # main
+        uses: slsa-framework/slsa-github-generator/actions/nodejs/secure-attestations-download@0e6b7f6378de8afbc8b31f7f6f820efc6d186552 # main
         with:
           name: ${{ needs.provenance.outputs.provenance-download-name }}
           path: "${{ steps.temp-dir.outputs.path }}"
@@ -130,7 +130,7 @@ jobs:
       # Trusted publishing (OIDC) needs npm >= 11.5.1. Pinning the exact Node release
       # pins its bundled npm (Node 24.22.3 bundles npm 11.19.1), which pnpm publish runs.
       - name: Configure npm trusted publishing
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24.22.3"
           registry-url: https://registry.npmjs.org
@@ -138,7 +138,7 @@ jobs:
 
       - name: Create Release Pull Request or Publish to npm
         id: changesets
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           # v2 only authenticates with this input; it no longer reads GITHUB_TOKEN from
           # the step env. It passes this token as GITHUB_TOKEN to `changeset version`
